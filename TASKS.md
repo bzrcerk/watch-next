@@ -42,11 +42,11 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 ## Phase 2 — Screens on fakes (days 5–7)
 
 **Nikita**
-- [ ] Shows list: search with debounce, four states, `RefreshIndicator`, exhaustive error switch — R21, R22
-- [ ] Grid at ≥ 600 px via `LayoutBuilder` — R27
-- [ ] Show detail: nested data, `launchUrl` (bool checked), "Add to watchlist" with `select` + comment, TVMaze credit — R18, R27
-- [ ] Leaving the list mid-search keeps the console clean — R12
-- [ ] Test 8 (widget: shows error + Retry) — R35
+- [x] Shows list: search with debounce, four states, `RefreshIndicator`, exhaustive error switch — R21, R22
+- [x] Grid at ≥ 600 px via `LayoutBuilder` — R27
+- [x] Show detail: nested data, `launchUrl` (bool checked), "Add to watchlist" with `select` + comment, TVMaze credit — R18, R27
+- [x] Leaving the list mid-search keeps the console clean — R12
+- [x] Test 8 (widget: shows error + Retry) — R35
 
 **Amina**
 - [x] Watchlist screen: four states, delete with `showDialog<bool>`, tap → form — R21, R23
