@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/env.dart';
+import 'core/home_screen.dart';
 import 'core/routes.dart';
 import 'features/shows/fake_shows_repository.dart';
 import 'features/shows/shows_model.dart';
@@ -41,18 +42,8 @@ class WatchNextApp extends StatelessWidget {
         title: 'WatchNext',
         theme: ThemeData(colorSchemeSeed: Colors.indigo),
         initialRoute: Routes.shows,
-        // Phase 2 replaces these placeholders with the real screens.
-        routes: {
-          Routes.shows: (_) => _placeholder('Shows'),
-          Routes.watchlist: (_) => _placeholder('Watchlist'),
-        },
+        routes: {Routes.shows: (_) => const HomeScreen()},
       ),
     );
   }
 }
-
-// ponytail: a function, not a class (one class per file, R34); deleted in phase 2.
-Widget _placeholder(String title) => Scaffold(
-  appBar: AppBar(title: Text(title)),
-  body: Center(child: Text('$title — coming in phase 2')),
-);
