@@ -67,8 +67,12 @@ Five to ten one-line decisions, each with the name of who made it (R1). Write th
 
 | # | Decision | Owner |
 |---|---|---|
-| 1 | TODO | TODO |
-| 2 | TODO | TODO |
-| 3 | TODO | TODO |
-| 4 | TODO | TODO |
-| 5 | TODO | TODO |
+| 1 | `env.dart` moves from phase 4 to phase 1 and to Amina: `main.dart` needs `Env.useFakes` from the start (#11). | Amina + Nikita |
+| 2 | State through `provider` (`ChangeNotifierProvider`, `context.select`), one `ChangeNotifier` per feature (#12). | Amina |
+| 3 | All error texts come from one exhaustive `errorMessage(ApiException)` in `core/api`, shared by every screen (#16). | Amina |
+| 4 | `WatchlistModel.create` / `update` return the server's entry (`null` when nothing was sent), so the form can `pop(savedEntry)` (#16). | Amina |
+| 5 | A deleted entry leaves the list only after the server confirmed; on failure it stays and a SnackBar explains (#15). | Amina |
+| 6 | `HttpWatchlistRepository.create` never sends `id`: MockAPI generates it (#19). | Amina |
+| 7 | The profile photo is `Documents/avatar.jpg`; the widget finds it itself and hands the name to `SettingsModel` (#25). | Amina |
+| 8 | Stay on Flutter 3.50.2: AGP 9.1.1 (#24) and `compileSdk = 37` for `permission_handler` (#28) instead of downgrading. | Amina |
+
