@@ -55,9 +55,9 @@ void main() {
     await model.load();
 
     expect(model.contains(82), isFalse);
-    expect(await model.create(_newEntry(82, 'Game of Thrones')), isTrue);
+    expect(await model.create(_newEntry(82, 'Game of Thrones')), isNotNull);
     expect(model.contains(82), isTrue);
-    expect(await model.create(_newEntry(82, 'Game of Thrones')), isFalse);
+    expect(await model.create(_newEntry(82, 'Game of Thrones')), isNull);
     expect(model.items.where((e) => e.showId == 82), hasLength(1));
   });
 
@@ -71,8 +71,8 @@ void main() {
 
       final first = model.create(_newEntry(82, 'Game of Thrones'));
       expect(model.saving, isTrue);
-      expect(await model.create(_newEntry(1, 'Other')), isFalse);
-      expect(await first, isTrue);
+      expect(await model.create(_newEntry(1, 'Other')), isNull);
+      expect((await first)?.id, isNotEmpty);
       expect(model.items, hasLength(3));
 
       final severance = model.items.firstWhere((e) => e.showId == 44458);

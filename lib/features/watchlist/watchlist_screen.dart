@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/api/error_message.dart';
+import '../../core/routes.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
@@ -28,7 +30,7 @@ class WatchlistScreen extends StatelessWidget {
     if (model.loading && model.items.isEmpty) return const LoadingView();
     if (error != null) {
       return ErrorView(
-        message: _message(error),
+        message: errorMessage(error),
         onRetry: error is BadResponseException ? null : model.load,
       );
     }
@@ -61,12 +63,25 @@ class WatchlistScreen extends StatelessWidget {
     // The tile leaves only when the server confirmed the delete.
     confirmDismiss: (_) => _delete(context, entry),
     child: ListTile(
+      onTap: () => _edit(context, entry),
       title: Text(entry.showName),
       subtitle: Text(
         'S${entry.season} · E${entry.episode} · ${entry.status.name}',
       ),
     ),
   );
+
+  // R25: the form pops with the saved entry, or null when the user left.
+  Future<void> _edit(BuildContext context, WatchEntry entry) async {
+    final saved = await Navigator.pushNamed<WatchEntry>(
+      context,
+      Routes.entryForm,
+      arguments: entry,
+    );
+    if (saved == null || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Saved ${saved.showName}')));
+  }
 
   Future<bool> _delete(BuildContext context, WatchEntry entry) async {
     final confirmed = await showDialog<bool>(
@@ -91,19 +106,9 @@ class WatchlistScreen extends StatelessWidget {
     } on ApiException catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(_message(e))));
+            .showSnackBar(SnackBar(content: Text(errorMessage(e))));
       }
       return false;
     }
   }
 }
-
-// Exhaustive, no default (R6): a new ApiException subclass breaks the build here.
-String _message(ApiException error) => switch (error) {
-  NoConnectionException() => 'No connection',
-  UnauthorizedException() => 'Please sign in again',
-  NotFoundException() => 'Not found',
-  ClientException(:final status) => 'Request failed ($status)',
-  ServerException(:final status) => 'Server error ($status)',
-  BadResponseException() => 'Something went wrong',
-};

@@ -43,36 +43,41 @@ class WatchlistModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Each returns false when nothing was sent: a request is already in flight
-  // (double tap = one request, R26) or the show is already in the list.
-  Future<bool> create(WatchEntry entry) {
-    if (contains(entry.showId)) return Future.value(false);
+  // create / update return the server's answer, delete returns true; all return
+  // null / false when nothing was sent: a request is already in flight (double
+  // tap = one request, R26) or the show is already in the list.
+  Future<WatchEntry?> create(WatchEntry entry) {
+    if (contains(entry.showId)) return Future.value();
     return _save(() async {
       final created = await _repository.create(entry);
       _items = [..._items, created];
+      return created;
     });
   }
 
-  Future<bool> update(WatchEntry entry) => _save(() async {
+  Future<WatchEntry?> update(WatchEntry entry) => _save(() async {
     final updated = await _repository.update(entry);
     _items = [for (final e in _items) e.id == updated.id ? updated : e];
+    return updated;
   });
 
-  Future<bool> delete(String id) => _save(() async {
-    await _repository.delete(id);
-    _items = [
-      for (final e in _items)
-        if (e.id != id) e,
-    ];
-  });
+  Future<bool> delete(String id) async =>
+      await _save(() async {
+        await _repository.delete(id);
+        _items = [
+          for (final e in _items)
+            if (e.id != id) e,
+        ];
+        return true;
+      }) ??
+      false;
 
-  Future<bool> _save(Future<void> Function() request) async {
-    if (_saving) return false;
+  Future<T?> _save<T>(Future<T> Function() request) async {
+    if (_saving) return null;
     _saving = true;
     notifyListeners();
     try {
-      await request();
-      return true;
+      return await request();
     } finally {
       _saving = false;
       notifyListeners();
