@@ -50,4 +50,26 @@ void main() {
     expect(find.text('Severance'), findsNothing);
     expect(model.contains(44458), isFalse);
   });
+
+  testWidgets('delete button → confirm → the entry is removed', (tester) async {
+    final model = WatchlistModel(FakeWatchlistRepository(delay: _delay));
+    await tester.pumpWidget(_app(model));
+    final loading = model.load();
+    await tester.pump(_delay);
+    await loading;
+    await tester.pump();
+
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Severance'),
+        matching: find.byTooltip('Remove'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Severance'), findsNothing);
+    expect(model.contains(44458), isFalse);
+  });
 }
