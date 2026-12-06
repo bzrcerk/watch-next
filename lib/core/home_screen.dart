@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../features/auth/auth_model.dart';
+import '../features/settings/profile_photo.dart';
 
 import '../features/watchlist/watchlist_screen.dart';
 import 'routes.dart';
@@ -39,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: _signOut,
               ),
             ],
+            body: const ProfilePhoto(),
           ),
         ],
       ),
@@ -63,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // R29: sign out deletes the token and leaves no way back. Moves into
-  // Nikita's SettingsScreen when it replaces the placeholder.
+  // Nikita's SettingsScreen when it replaces the placeholder (with ProfilePhoto).
   Future<void> _signOut() async {
     await context.read<AuthModel>().logout();
     if (!mounted) return;
@@ -75,7 +77,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
 // ponytail: a function, not a class (one class per file, R34); goes away when
 // the last real tab screen lands.
-Widget _placeholder(String title, {List<Widget>? actions}) => Scaffold(
-  appBar: AppBar(title: Text(title), actions: actions),
-  body: Center(child: Text('$title: coming soon')),
-);
+Widget _placeholder(String title, {List<Widget>? actions, Widget? body}) =>
+    Scaffold(
+      appBar: AppBar(title: Text(title), actions: actions),
+      body: Center(child: body ?? Text('$title: coming soon')),
+    );
