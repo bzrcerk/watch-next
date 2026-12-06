@@ -32,12 +32,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_app(_MemoryStore(), signedIn: true));
-    expect(find.text('Shows: coming soon'), findsOneWidget);
+    expect(find.text('Search for a series'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.bookmark_border));
     await tester.pumpAndSettle(); // the fake watchlist loads
     expect(find.text('Breaking Bad'), findsOneWidget);
-    expect(find.text('Shows: coming soon'), findsNothing);
+    expect(find.text('Search for a series'), findsNothing);
   });
 
   testWidgets('no token: login with a spinner → Shows; sign out → login', (
@@ -61,7 +61,7 @@ void main() {
 
     await tester.pump(_delay);
     await tester.pumpAndSettle();
-    expect(find.text('Shows: coming soon'), findsOneWidget);
+    expect(find.text('Search for a series'), findsOneWidget);
     expect(store.token, startsWith('tok_'));
 
     await tester.tap(find.byIcon(Icons.settings_outlined));

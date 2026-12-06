@@ -14,6 +14,7 @@ class ShowsModel extends ChangeNotifier {
   List<Show> _items = const [];
   bool _loading = false;
   ApiException? _error;
+  bool _disposed = false;
 
   String get query => _query;
   List<Show> get items => _items;
@@ -34,10 +35,11 @@ class ShowsModel extends ChangeNotifier {
     notifyListeners();
     try {
       final items = await _repository.search(query);
-      if (query != _query) return; // a newer search started meanwhile
+      // R12: the screen is gone, or a newer search started meanwhile.
+      if (_disposed || query != _query) return;
       _items = items;
     } on ApiException catch (e) {
-      if (query != _query) return;
+      if (_disposed || query != _query) return;
       _error = e;
     }
     _loading = false;
@@ -45,4 +47,10 @@ class ShowsModel extends ChangeNotifier {
   }
 
   Future<void> retry() => search(_query);
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }
