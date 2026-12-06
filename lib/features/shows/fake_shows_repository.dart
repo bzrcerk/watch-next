@@ -60,14 +60,15 @@ class FakeShowsRepository implements ShowsRepository {
   ];
 
   @override
-  Future<List<Show>> search(String query) async {
+  Future<({List<Show> items, bool fromCache})> search(String query) async {
     await Future<void>.delayed(delay);
     if (fail) throw const NoConnectionException();
     final q = query.toLowerCase();
-    return [
+    final items = [
       for (final show in _shows)
         if (show.name.toLowerCase().contains(q)) show,
     ];
+    return (items: items, fromCache: false);
   }
 
   @override

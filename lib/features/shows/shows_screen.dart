@@ -9,6 +9,7 @@ import '../../core/routes.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
+import '../../core/widgets/stale_banner.dart';
 import 'show.dart';
 import 'shows_model.dart';
 import 'widgets/show_tile.dart';
@@ -85,6 +86,8 @@ class _ShowsScreenState extends State<ShowsScreen> {
               ),
             ),
           ),
+          // R30: only when the list came from the offline cache.
+          if (model.fromCache) StaleBanner(onRetry: model.retry),
           Expanded(child: _body(model)),
         ],
       ),
