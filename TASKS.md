@@ -81,9 +81,9 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [ ] `docs/packages.md`: one verdict per package (from pub.dev) — R33
 
 **Amina**
-- [ ] Profile photo: `image_picker` + `permission_handler`, all statuses, own dialog → `openAppSettings()`, Cancel handled, survives a restart — R31, R32
-- [ ] Manifest + Info.plist: only the permissions used, iOS usage strings, `<queries>` — R42
-- [ ] `docs/trace.md`: plant a crash, annotate message / first own frame with column / path — R38
+- [x] Profile photo: `image_picker` + `permission_handler`, all statuses, own dialog → `openAppSettings()`, Cancel handled, survives a restart — R31, R32
+- [x] Manifest + Info.plist: only the permissions used, iOS usage strings, `<queries>` — R42
+- [x] `docs/trace.md`: plant a crash, annotate message / first own frame with column / path — R38
 
 **Both**
 - [ ] No `build()` over 60 lines; one class per file; `test/` mirrors `lib/` — R34
