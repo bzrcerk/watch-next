@@ -10,6 +10,7 @@ import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
 import 'features/shows/fake_shows_repository.dart';
+import 'features/shows/http_shows_repository.dart';
 import 'features/shows/show.dart';
 import 'features/shows/show_detail_screen.dart';
 import 'features/shows/shows_model.dart';
@@ -28,11 +29,11 @@ Future<void> main() async {
   // R28, R29: the first screen depends on the stored token.
   final signedIn = await store.readToken() != null;
 
-  // ponytail: HttpShowsRepository arrives with Nikita's phase 3; until then
-  // the real mode runs Shows on the fake.
   final ShowsRepository shows = Env.useFakes
       ? FakeShowsRepository()
-      : FakeShowsRepository();
+      : HttpShowsRepository(
+          ApiClient(http.Client(), host: Env.showsHost, store: store),
+        );
   final WatchlistRepository watchlist = Env.useFakes
       ? FakeWatchlistRepository()
       : HttpWatchlistRepository(
