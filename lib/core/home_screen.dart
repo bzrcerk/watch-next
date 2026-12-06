@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../features/auth/auth_model.dart';
 import '../features/settings/profile_photo.dart';
-
+import '../features/shows/shows_screen.dart';
 import '../features/watchlist/watchlist_screen.dart';
 import 'routes.dart';
 
@@ -26,10 +26,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: IndexedStack(
         index: _tab,
-        // Phase 2 / 3 replace the placeholders with ShowsScreen and
-        // SettingsScreen.
+        // Phase 3 replaces the Settings placeholder with SettingsScreen.
         children: [
-          _placeholder('Shows'),
+          const ShowsScreen(),
           WatchlistScreen(onGoToShows: () => setState(() => _tab = 0)),
           _placeholder(
             'Settings',
