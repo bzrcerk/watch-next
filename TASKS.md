@@ -11,7 +11,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 
 - [ ] Create the GitHub repo (one per pair); both are collaborators; protect `main` (no direct pushes) — **Nikita** · R2
 - [ ] `flutter create watch_next`; add `flutter_lints`, `unawaited_futures`, `avoid_print` to `analysis_options.yaml` — **Nikita** · R37
-- [ ] Create the MockAPI project and the `watchlist` resource with the `WatchEntry` fields; put the base URL into `TEAM.md` — **Amina** · R8
+- [x] Create the MockAPI project and the `watchlist` resource with the `WatchEntry` fields; put the base URL into `TEAM.md` — **Amina** · R8
 - [ ] Postman: TVMaze search + detail + a 404 → `docs/` — **Nikita**
 - [ ] Postman: MockAPI list / create (201) / update / delete → `docs/` — **Amina**
 - [ ] Fill `TEAM.md` (names, emails, split, workflow) and commit it — **both** · R1
@@ -30,12 +30,12 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [ ] Tests 1, 2, 3, 4 (SPEC §10) — R35
 
 **Amina**
-- [ ] `SecureStore` (**first, same day**: A's `ApiClient` needs it) — R29
-- [ ] `WatchStatus` enum + `WatchEntry` with `fromJson` / `toJson` / `copyWith`; `progress`, `isFinished` — R13–R16
-- [ ] `WatchlistRepository` interface + `FakeWatchlistRepository(fail:, delay:)` (create / update / delete work in memory) — R7
-- [ ] `WatchlistModel` with `sorted` and `contains` — R17
-- [ ] `routes.dart` + `main.dart` composition root with `Env.useFakes` — R19, R28
-- [ ] Tests 9, 10, 11, 12, 13 — R35, R36
+- [x] `SecureStore` (**first, same day**: A's `ApiClient` needs it) — R29
+- [x] `WatchStatus` enum + `WatchEntry` with `fromJson` / `toJson` / `copyWith`; `progress`, `isFinished` — R13–R16
+- [x] `WatchlistRepository` interface + `FakeWatchlistRepository(fail:, delay:)` (create / update / delete work in memory) — R7
+- [x] `WatchlistModel` with `sorted` and `contains` — R17
+- [x] `routes.dart` + `main.dart` composition root with `Env.useFakes` — R19, R28
+- [x] Tests 9, 10, 11, 12, 13 — R35, R36
 
 ✅ Checkpoint: `flutter run --dart-define=USE_FAKES=true` opens; `flutter test` is green; `check_layers.sh` prints nothing.
 
@@ -75,7 +75,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 ## Phase 4 — Device + polish (days 11–12)
 
 **Nikita**
-- [ ] `env.dart` (`SHOWS_HOST`, `WATCHLIST_HOST`, `ENV`, `USE_FAKES`), `env/local.json`, `env/prod.json` — R41
+- [x] `env.dart` (`SHOWS_HOST`, `WATCHLIST_HOST`, `ENV`, `USE_FAKES`), `env/local.json`, `env/prod.json` — **Amina**, done early in phase 1 (#11) — R41
 - [ ] About screen: version (build), mode, env, hosts, licences, TVMaze credit — R41
 - [ ] Developer host field only behind `kDebugMode` — R41
 - [ ] `docs/packages.md`: one verdict per package (from pub.dev) — R33
@@ -122,7 +122,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 | | Nikita | Amina |
 |---|---|---|
 | Feature | Shows: search, cache, grid, detail | Watchlist: full CRUD, form |
-| Core | `core/api`, shared views, env | secure storage, routes, `main.dart` |
+| Core | `core/api`, shared views | secure storage, routes, `main.dart`, env |
 | Device / settings | settings, About | auth, profile photo, permissions |
 | Release | signing, v1.0.0 | icon, splash, v1.0.1 |
 | Tests | 1–8 | 9–15 |
