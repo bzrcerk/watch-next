@@ -1,28 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
+import 'core/api/api_client.dart';
 import 'core/env.dart';
 import 'core/home_screen.dart';
 import 'core/routes.dart';
+import 'core/storage/secure_store.dart';
 import 'features/shows/fake_shows_repository.dart';
 import 'features/shows/shows_model.dart';
 import 'features/shows/shows_repository.dart';
 import 'features/watchlist/entry_form_screen.dart';
 import 'features/watchlist/fake_watchlist_repository.dart';
+import 'features/watchlist/http_watchlist_repository.dart';
 import 'features/watchlist/watch_entry.dart';
 import 'features/watchlist/watchlist_model.dart';
 import 'features/watchlist/watchlist_repository.dart';
 
 // Composition root (R19): the only place that picks fakes or real repositories.
 void main() {
-  // ponytail: HttpShowsRepository / HttpWatchlistRepository arrive in phase 3;
-  // until then the real mode also runs on the fakes.
+  // ponytail: HttpShowsRepository arrives with Nikita's phase 3; until then
+  // the real mode runs Shows on the fake.
   final ShowsRepository shows = Env.useFakes
       ? FakeShowsRepository()
       : FakeShowsRepository();
   final WatchlistRepository watchlist = Env.useFakes
       ? FakeWatchlistRepository()
-      : FakeWatchlistRepository();
+      : HttpWatchlistRepository(
+          ApiClient(
+            http.Client(),
+            host: Env.watchlistHost,
+            store: const SecureStore(),
+          ),
+        );
 
   runApp(WatchNextApp(shows: shows, watchlist: watchlist));
 }
