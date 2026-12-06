@@ -14,6 +14,9 @@ import 'widgets/show_tile.dart';
 // R22: typing waits this long before it asks TVMaze (429 above ~20 calls/10 s).
 const kSearchDebounce = Duration(milliseconds: 400);
 
+// R27: from this width on, the list becomes a grid (tablet, landscape).
+const kGridBreakpoint = 600.0;
+
 // R21, R22: search through the API's own query, four states, pull to refresh.
 class ShowsScreen extends StatefulWidget {
   const ShowsScreen({super.key});
@@ -108,9 +111,23 @@ class _ShowsScreenState extends State<ShowsScreen> {
     final shows = model.items;
     return RefreshIndicator(
       onRefresh: model.retry,
-      child: ListView.builder(
-        itemCount: shows.length,
-        itemBuilder: (context, i) => ShowTile(show: shows[i]),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxWidth < kGridBreakpoint
+            ? ListView.builder(
+                itemCount: shows.length,
+                itemBuilder: (context, i) => ShowTile(show: shows[i]),
+              )
+            : GridView.builder(
+                padding: const EdgeInsets.all(8),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 360,
+                  mainAxisExtent: 80,
+                ),
+                itemCount: shows.length,
+                itemBuilder: (context, i) =>
+                    Card(child: ShowTile(show: shows[i])),
+              ),
       ),
     );
   }
