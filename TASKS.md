@@ -10,7 +10,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 ## Phase 0 — Set-up (day 1, together, ~2 h)
 
 - [ ] Create the GitHub repo (one per pair); both are collaborators; protect `main` (no direct pushes) — **Nikita** · R2
-- [ ] `flutter create watch_next`; add `flutter_lints`, `unawaited_futures`, `avoid_print` to `analysis_options.yaml` — **Nikita** · R37
+- [x] `flutter create watch_next`; add `flutter_lints`, `unawaited_futures`, `avoid_print` to `analysis_options.yaml` — **Nikita** · R37
 - [x] Create the MockAPI project and the `watchlist` resource with the `WatchEntry` fields; put the base URL into `TEAM.md` — **Amina** · R8
 - [ ] Postman: TVMaze search + detail + a 404 → `docs/` — **Nikita**
 - [ ] Postman: MockAPI list / create (201) / update / delete → `docs/` — **Amina**
@@ -20,14 +20,14 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 ## Phase 1 — Foundations + fakes (days 2–4)
 
 **Nikita**
-- [ ] `ApiException` (sealed, 6 subclasses) — R6
-- [ ] `ApiClient`: `Uri.https`, `kRequestTimeout`, `_send` / `_check` / `_decode`, Bearer header, debug-only `log(name: 'api')` with method, path, status, time — R5, R9, R11
-- [ ] `tool/check_layers.sh` — R10
-- [ ] Shared views: `LoadingView`, `ErrorView`, `EmptyView`, `StaleBanner` — R21
-- [ ] `Show` + `ShowImage`, `Network`, `Country`, `Schedule` with `fromJson` / `toJson` / `copyWith`; `plainSummary`, `yearsLabel`, `isRunning` — R13–R16
-- [ ] `ShowsRepository` interface + `FakeShowsRepository(fail:, delay:)` — R7
-- [ ] `ShowsModel` — R17
-- [ ] Tests 1, 2, 3, 4 (SPEC §10) — R35
+- [x] `ApiException` (sealed, 6 subclasses) — R6
+- [x] `ApiClient`: `Uri.https`, `kRequestTimeout`, `_send` / `_check` / `_decode`, Bearer header, debug-only `log(name: 'api')` with method, path, status, time — R5, R9, R11
+- [x] `tool/check_layers.sh` — R10
+- [x] Shared views: `LoadingView`, `ErrorView`, `EmptyView`, `StaleBanner` — R21
+- [x] `Show` + `ShowImage`, `Network`, `Country`, `Schedule` with `fromJson` / `toJson` / `copyWith`; `plainSummary`, `yearsLabel`, `isRunning` — R13–R16
+- [x] `ShowsRepository` interface + `FakeShowsRepository(fail:, delay:)` — R7
+- [x] `ShowsModel` — R17
+- [x] Tests 1, 2, 3, 4 (SPEC §10) — R35
 
 **Amina**
 - [x] `SecureStore` (**first, same day**: A's `ApiClient` needs it) — R29
@@ -63,7 +63,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [ ] `HttpShowsRepository`: search unwraps `{score, show}`; detail; bad JSON → `BadResponseException('shows.<field>: …')` — R7, R15
 - [ ] `ShowsCache` in Documents; return the cache with `fromCache: true` on `NoConnectionException`; with no cache, the honest offline view — R30
 - [ ] `SettingsModel` (dark, hide ended) + settings screen; read before `runApp` — R20, R32
-- [ ] Tests 5, 6, 7 (`MockClient` 404 / 500 / SocketException) — R35
+- [x] Tests 5, 6, 7 (`MockClient` 404 / 500 / SocketException) — R35
 
 **Amina**
 - [ ] `HttpWatchlistRepository`: getAll / getById / create (201) / update / delete — R8, R15
