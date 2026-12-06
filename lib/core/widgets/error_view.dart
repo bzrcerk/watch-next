@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // The screen picks the message in its exhaustive switch on ApiException;
 // onRetry is null when retrying cannot help (BadResponseException).

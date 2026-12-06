@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/auth/auth_model.dart';

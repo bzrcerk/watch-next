@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // R30: shown above the list only when the data came from the offline cache.
 class StaleBanner extends StatelessWidget {
