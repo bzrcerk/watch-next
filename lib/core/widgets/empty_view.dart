@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 // R21: an empty list always says why and offers one action.
+// Used by: ShowsScreen, WatchlistScreen.
 class EmptyView extends StatelessWidget {
   const EmptyView({
     super.key,

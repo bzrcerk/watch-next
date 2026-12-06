@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_next_f/core/api/api_exception.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
-import 'package:watch_next_f/features/shows/show.dart';
+import 'package:watch_next_f/features/shows/shows_repository.dart';
 import 'package:watch_next_f/features/shows/shows_model.dart';
 
 void main() {
@@ -64,6 +64,6 @@ void main() {
 // Answers as HttpShowsRepository does when offline with a saved search.
 class _CachedRepository extends FakeShowsRepository {
   @override
-  Future<({List<Show> items, bool fromCache})> search(String query) async =>
+  Future<SearchResult> search(String query) async =>
       (items: (await super.search(query)).items, fromCache: true);
 }

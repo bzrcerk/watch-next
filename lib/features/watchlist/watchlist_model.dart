@@ -4,9 +4,12 @@ import '../../core/api/api_exception.dart';
 import 'watch_entry.dart';
 import 'watchlist_repository.dart';
 
-// R17: owns items / loading / error / saving. No BuildContext, Navigator or
-// SnackBar: create / update / delete rethrow ApiException and the screen
-// shows it.
+// R17: the state of the watchlist: items, loading, error, saving.
+// Created in: main.dart (ChangeNotifierProvider, load() at start).
+// Used by: WatchlistScreen, EntryFormScreen, AddToWatchlistButton (Shows).
+// Uses: WatchlistRepository (real or fake, chosen in main.dart).
+// No BuildContext, Navigator or SnackBar in here: create / update / delete
+// let an ApiException through and the screen shows it.
 class WatchlistModel extends ChangeNotifier {
   WatchlistModel(this._repository);
 
@@ -22,12 +25,16 @@ class WatchlistModel extends ChangeNotifier {
   bool get saving => _saving;
   ApiException? get error => _error;
 
-  // R16: a sorted copy; `items` itself is never reordered.
-  List<WatchEntry> get sorted => [..._items]
-    ..sort(
+  // R16: a sorted copy for the screen; `items` keeps the server's order.
+  List<WatchEntry> get sorted {
+    final copy = [..._items];
+    copy.sort(
       (a, b) => a.showName.toLowerCase().compareTo(b.showName.toLowerCase()),
     );
+    return copy;
+  }
 
+  // R36: "a show cannot be added twice" (AddToWatchlistButton, create()).
   bool contains(int showId) => _items.any((e) => e.showId == showId);
 
   Future<void> load() async {
@@ -43,44 +50,54 @@ class WatchlistModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // create / update return the server's answer, delete returns true; all return
-  // null / false when nothing was sent: a request is already in flight (double
-  // tap = one request, R26) or the show is already in the list.
-  Future<WatchEntry?> create(WatchEntry entry) {
-    if (contains(entry.showId)) return Future.value();
-    return _save(() async {
+  // ---- Saving --------------------------------------------------------------
+  // R26: while one request is in flight (`saving`), a second call sends
+  // nothing and returns null / false: a double tap = one request.
+  // The list changes only after the server answered (R23).
+
+  // Returns the entry the server created (with its id), or null when nothing
+  // was sent.
+  Future<WatchEntry?> create(WatchEntry entry) async {
+    if (_saving) return null;
+    if (contains(entry.showId)) return null;
+    _setSaving(true);
+    try {
       final created = await _repository.create(entry);
       _items = [..._items, created];
       return created;
-    });
+    } finally {
+      _setSaving(false);
+    }
   }
 
-  Future<WatchEntry?> update(WatchEntry entry) => _save(() async {
-    final updated = await _repository.update(entry);
-    _items = [for (final e in _items) e.id == updated.id ? updated : e];
-    return updated;
-  });
-
-  Future<bool> delete(String id) async =>
-      await _save(() async {
-        await _repository.delete(id);
-        _items = [
-          for (final e in _items)
-            if (e.id != id) e,
-        ];
-        return true;
-      }) ??
-      false;
-
-  Future<T?> _save<T>(Future<T> Function() request) async {
+  // Returns the entry as the server saved it, or null when nothing was sent.
+  Future<WatchEntry?> update(WatchEntry entry) async {
     if (_saving) return null;
-    _saving = true;
-    notifyListeners();
+    _setSaving(true);
     try {
-      return await request();
+      final updated = await _repository.update(entry);
+      _items = [for (final e in _items) e.id == updated.id ? updated : e];
+      return updated;
     } finally {
-      _saving = false;
-      notifyListeners();
+      _setSaving(false);
     }
+  }
+
+  // True when the server deleted it, false when nothing was sent.
+  Future<bool> delete(String id) async {
+    if (_saving) return false;
+    _setSaving(true);
+    try {
+      await _repository.delete(id);
+      _items = _items.where((e) => e.id != id).toList();
+      return true;
+    } finally {
+      _setSaving(false);
+    }
+  }
+
+  void _setSaving(bool value) {
+    _saving = value;
+    notifyListeners();
   }
 }

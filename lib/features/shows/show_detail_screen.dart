@@ -4,8 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 import 'show.dart';
 import 'widgets/add_to_watchlist_button.dart';
 
-// R27: nested data (network → country), links through launchUrl.
-// The Show arrives as the route argument; no request is made here.
+// Route: Routes.showDetail (registered in main.dart).
+// Opened from: ShowsScreen, tap on a ShowTile; the Show is the route argument.
+// No request is made here: everything comes from that Show.
+// Leads to: the official site / TVMaze page (launchUrl, R27) and
+// WatchlistModel.create (AddToWatchlistButton).
 class ShowDetailScreen extends StatelessWidget {
   const ShowDetailScreen({super.key, required this.show});
 
@@ -15,7 +18,10 @@ class ShowDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final poster = show.image?.original ?? show.image?.medium;
     final site = show.officialSite;
+    final network = show.networkLabel;
+    final schedule = show.scheduleLabel;
     final rating = show.rating;
+
     return Scaffold(
       appBar: AppBar(title: Text(show.name)),
       body: ListView(
@@ -24,14 +30,11 @@ class ShowDetailScreen extends StatelessWidget {
           if (poster != null) Center(child: Image.network(poster, height: 300)),
           const SizedBox(height: 16),
           Text(show.name, style: Theme.of(context).textTheme.headlineSmall),
-          Text(
-            [
-              show.yearsLabel,
-              show.genres.join(', '),
-            ].where((part) => part.isNotEmpty).join(' · '),
-          ),
+          Text(show.infoLine),
           const SizedBox(height: 8),
-          ..._facts(rating),
+          if (network != null) Text(network),
+          if (schedule != null) Text(schedule),
+          if (rating != null) Text('Rating $rating'),
           const SizedBox(height: 16),
           AddToWatchlistButton(show: show),
           if (site != null)
@@ -53,28 +56,14 @@ class ShowDetailScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _facts(double? rating) {
-    final network = show.network;
-    final country = network?.country;
-    final schedule = show.schedule;
-    return [
-      if (network != null)
-        Text(
-          country == null ? network.name : '${network.name} · ${country.name}',
-        ),
-      if (schedule.days.isNotEmpty)
-        Text('${schedule.days.join(', ')} ${schedule.time}'.trim()),
-      if (rating != null) Text('Rating $rating'),
-    ];
-  }
-
   // R27: launchUrl answers false when nothing can open the link.
   Future<void> _open(BuildContext context, String url) async {
     final opened = await launchUrl(
       Uri.parse(url),
       mode: LaunchMode.externalApplication,
     );
-    if (opened || !context.mounted) return;
+    if (opened) return;
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('Could not open $url')));
   }

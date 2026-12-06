@@ -2,6 +2,10 @@ import 'network.dart';
 import 'schedule.dart';
 import 'show_image.dart';
 
+// R13: one TV series from TVMaze. Nested: ShowImage, Network → Country,
+// Schedule, each with its own fromJson.
+// Made by: HttpShowsRepository / ShowsCache (fromJson), FakeShowsRepository.
+// Shown by: ShowTile, ShowDetailScreen.
 class Show {
   const Show({
     required this.id,
@@ -68,6 +72,27 @@ class Show {
     final start = premiered;
     if (start == null) return '';
     return '${start.year}–${ended?.year ?? ''}';
+  }
+
+  // "2008–2013 · Drama, Crime": the second line in the list and on the detail.
+  String get infoLine {
+    final parts = [yearsLabel, genres.join(', ')];
+    return parts.where((part) => part.isNotEmpty).join(' · ');
+  }
+
+  // "AMC · United States" (Show → Network → Country), or null when unknown.
+  String? get networkLabel {
+    final network = this.network;
+    if (network == null) return null;
+    final country = network.country;
+    if (country == null) return network.name;
+    return '${network.name} · ${country.name}';
+  }
+
+  // "Sunday 22:00", or null when TVMaze has no days.
+  String? get scheduleLabel {
+    if (schedule.days.isEmpty) return null;
+    return '${schedule.days.join(', ')} ${schedule.time}'.trim();
   }
 
   // Same shape as TVMaze, so the cache can store toJson and read fromJson.

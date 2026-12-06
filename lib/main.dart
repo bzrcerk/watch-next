@@ -25,27 +25,37 @@ import 'features/watchlist/watch_entry.dart';
 import 'features/watchlist/watchlist_model.dart';
 import 'features/watchlist/watchlist_repository.dart';
 
-// Composition root (R19): the only place that picks fakes or real repositories.
+// Composition root (R19): the only place that builds real objects and picks
+// fakes (--dart-define=USE_FAKES=true) or the real network.
+// What it builds: SecureStore → ApiClient (one per host) → repositories →
+// models (ChangeNotifierProvider) → MaterialApp with the routes.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // 1. Storage, read before runApp.
   const store = SecureStore();
   // R28, R29: the first screen depends on the stored token.
   final signedIn = await store.readToken() != null;
   // R20: settings are read before runApp, so the first frame has the theme.
   final settings = SettingsModel(await SharedPreferences.getInstance());
 
-  final ShowsRepository shows = Env.useFakes
-      ? FakeShowsRepository()
-      : HttpShowsRepository(
-          ApiClient(http.Client(), host: Env.showsHost, store: store),
-          const ShowsCache(),
-        );
-  final WatchlistRepository watchlist = Env.useFakes
-      ? FakeWatchlistRepository()
-      : HttpWatchlistRepository(
-          ApiClient(http.Client(), host: Env.watchlistHost, store: store),
-        );
+  // 2. Repositories: fakes, or the real APIs.
+  final ShowsRepository shows;
+  final WatchlistRepository watchlist;
+  if (Env.useFakes) {
+    shows = FakeShowsRepository();
+    watchlist = FakeWatchlistRepository();
+  } else {
+    shows = HttpShowsRepository(
+      ApiClient(http.Client(), host: Env.showsHost, store: store),
+      const ShowsCache(),
+    );
+    watchlist = HttpWatchlistRepository(
+      ApiClient(http.Client(), host: Env.watchlistHost, store: store),
+    );
+  }
 
+  // 3. The app.
   runApp(
     WatchNextApp(
       shows: shows,
@@ -56,6 +66,8 @@ Future<void> main() async {
   );
 }
 
+// Puts the models above every screen (provider) and builds MaterialApp.
+// The tests build it too, with fakes (test/main_test.dart).
 class WatchNextApp extends StatelessWidget {
   const WatchNextApp({
     super.key,
@@ -73,6 +85,8 @@ class WatchNextApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
+      // One ChangeNotifier per feature (R17); every screen below can
+      // watch / read / select them.
       providers: [
         ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProvider.value(value: settings),
@@ -86,29 +100,38 @@ class WatchNextApp extends StatelessWidget {
       // Builder: a context below the providers, so the theme can watch
       // SettingsModel and switch the moment the user flips dark mode.
       child: Builder(
-        builder: (context) => MaterialApp(
-          title: 'WatchNext',
-          theme: ThemeData(colorSchemeSeed: Colors.indigo),
-          darkTheme: ThemeData(
-            colorSchemeSeed: Colors.indigo,
-            brightness: Brightness.dark,
-          ),
-          themeMode: context.watch<SettingsModel>().dark
-              ? ThemeMode.dark
-              : ThemeMode.light,
-          initialRoute: auth.signedIn ? Routes.shows : Routes.login,
-          routes: {
-            Routes.login: (_) => const LoginScreen(),
-            Routes.shows: (_) => const HomeScreen(),
-            Routes.showDetail: (context) => ShowDetailScreen(
-              show: ModalRoute.settingsOf(context)?.arguments as Show,
+        builder: (context) {
+          final dark = context.watch<SettingsModel>().dark;
+          return MaterialApp(
+            title: 'WatchNext',
+            theme: ThemeData(colorSchemeSeed: Colors.indigo),
+            darkTheme: ThemeData(
+              colorSchemeSeed: Colors.indigo,
+              brightness: Brightness.dark,
             ),
-            Routes.entryForm: (context) => EntryFormScreen(
-              entry: ModalRoute.settingsOf(context)?.arguments as WatchEntry,
-            ),
-          },
-        ),
+            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+            initialRoute: auth.signedIn ? Routes.shows : Routes.login,
+            routes: _routes(),
+          );
+        },
       ),
     );
+  }
+
+  // R28: route name → screen. A screen that needs data gets it as the route
+  // argument (Navigator.pushNamed(..., arguments: x)).
+  Map<String, WidgetBuilder> _routes() {
+    return {
+      Routes.login: (_) => const LoginScreen(),
+      Routes.shows: (_) => const HomeScreen(),
+      Routes.showDetail: (context) {
+        final show = ModalRoute.settingsOf(context)?.arguments as Show;
+        return ShowDetailScreen(show: show);
+      },
+      Routes.entryForm: (context) {
+        final entry = ModalRoute.settingsOf(context)?.arguments as WatchEntry;
+        return EntryFormScreen(entry: entry);
+      },
+    };
   }
 }

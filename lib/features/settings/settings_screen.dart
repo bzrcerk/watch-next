@@ -8,7 +8,10 @@ import '../auth/auth_model.dart';
 import 'profile_photo.dart';
 import 'settings_model.dart';
 
-// R20, R31: dark mode, "Hide ended shows", profile photo, sign out.
+// The Settings tab (tab 2 of HomeScreen).
+// Reads: SettingsModel. Contains: ProfilePhoto (Amina, R31).
+// Leads to: SettingsModel.setDark / setHideEnded / setAvatar, and
+// AuthModel.logout → Routes.login (sign out, R29).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 

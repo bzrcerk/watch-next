@@ -5,6 +5,8 @@ import 'schedule.dart';
 import 'show.dart';
 import 'shows_repository.dart';
 
+// R7: the catalogue without network. Used with --dart-define=USE_FAKES=true
+// (main.dart) and in the tests.
 // Deterministic: always the same three shows. `fail: true` throws
 // NoConnectionException, so the error state can be shown offline.
 class FakeShowsRepository implements ShowsRepository {
@@ -60,14 +62,13 @@ class FakeShowsRepository implements ShowsRepository {
   ];
 
   @override
-  Future<({List<Show> items, bool fromCache})> search(String query) async {
+  Future<SearchResult> search(String query) async {
     await Future<void>.delayed(delay);
     if (fail) throw const NoConnectionException();
-    final q = query.toLowerCase();
-    final items = [
-      for (final show in _shows)
-        if (show.name.toLowerCase().contains(q)) show,
-    ];
+    final text = query.toLowerCase();
+    final items = _shows
+        .where((show) => show.name.toLowerCase().contains(text))
+        .toList();
     return (items: items, fromCache: false);
   }
 

@@ -1,5 +1,8 @@
 import 'watch_status.dart';
 
+// R13: one entry of the user's watchlist (MockAPI `watchlist` resource).
+// Made by: HttpWatchlistRepository (fromJson), EntryFormScreen,
+// AddToWatchlistButton. Shown by: WatchlistScreen, EntryFormScreen.
 class WatchEntry {
   const WatchEntry({
     required this.id,
@@ -74,7 +77,7 @@ class WatchEntry {
     'note': note,
   };
 
-  // ponytail: `?? this.x` cannot set a nullable field back to null; the form
+  // Note: `?? this.x` cannot set a nullable field back to null; the form
   // builds a new WatchEntry when it clears finishedAt / rating / totalEpisodes.
   WatchEntry copyWith({
     String? id,

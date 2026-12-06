@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// R17, R20, R32: settings kept in shared_preferences. main.dart loads the
-// prefs before runApp and passes them here, so the first frame already has
-// the right theme (no flash). The token never goes here (R29).
+// R17, R20, R32: settings kept in shared_preferences.
+// Created in: main.dart, from prefs loaded before runApp, so the first frame
+// already has the right theme (no flash).
+// Used by: WatchNextApp (dark → theme), ShowsScreen (hideEnded),
+// SettingsScreen (the switches, the avatar name).
+// The token never goes here: it lives in SecureStore (R29).
 class SettingsModel extends ChangeNotifier {
   SettingsModel(this._prefs)
     : _dark = _prefs.getBool(_darkKey) ?? false,

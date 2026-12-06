@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+// R21: the loading state. Used by: ShowsScreen, WatchlistScreen.
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
