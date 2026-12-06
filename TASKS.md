@@ -49,11 +49,11 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [ ] Test 8 (widget: shows error + Retry) — R35
 
 **Amina**
-- [ ] Watchlist screen: four states, delete with `showDialog<bool>`, tap → form — R21, R23
-- [ ] Entry form: all fields, dropdown, two date pickers, validators, keyboard, `PopScope`, `pop(saved)` — R24, R25
-- [ ] Save button disabled + small spinner in flight; double tap = one request — R26
-- [ ] `NavigationBar`: Shows · Watchlist · Settings — R28
-- [ ] Test 15 (widget: watchlist error + Retry) — R35
+- [x] Watchlist screen: four states, delete with `showDialog<bool>`, tap → form — R21, R23
+- [x] Entry form: all fields, dropdown, two date pickers, validators, keyboard, `PopScope`, `pop(saved)` — R24, R25
+- [x] Save button disabled + small spinner in flight; double tap = one request — R26
+- [x] `NavigationBar`: Shows · Watchlist · Settings — R28
+- [x] Test 15 (widget: watchlist error + Retry) — R35
 
 ✅ Checkpoint: the whole app works with fakes; you can add a show from the detail screen and see it in the watchlist.
 
