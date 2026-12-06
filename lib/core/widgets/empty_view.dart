@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // R21: an empty list always says why and offers one action.
 class EmptyView extends StatelessWidget {
