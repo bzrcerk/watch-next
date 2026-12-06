@@ -5,14 +5,19 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/error_message.dart';
+import '../../core/routes.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
+import 'show.dart';
 import 'shows_model.dart';
 import 'widgets/show_tile.dart';
 
 // R22: typing waits this long before it asks TVMaze (429 above ~20 calls/10 s).
 const kSearchDebounce = Duration(milliseconds: 400);
+
+// R27: from this width on, the list becomes a grid (tablet, landscape).
+const kGridBreakpoint = 600.0;
 
 // R21, R22: search through the API's own query, four states, pull to refresh.
 class ShowsScreen extends StatefulWidget {
@@ -48,6 +53,10 @@ class _ShowsScreenState extends State<ShowsScreen> {
     _debounce?.cancel();
     unawaited(context.read<ShowsModel>().search(text));
   }
+
+  void _openDetail(Show show) => unawaited(
+    Navigator.pushNamed(context, Routes.showDetail, arguments: show),
+  );
 
   void _clear() {
     _search.clear();
@@ -108,10 +117,26 @@ class _ShowsScreenState extends State<ShowsScreen> {
     final shows = model.items;
     return RefreshIndicator(
       onRefresh: model.retry,
-      child: ListView.builder(
-        itemCount: shows.length,
-        itemBuilder: (context, i) => ShowTile(show: shows[i]),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxWidth < kGridBreakpoint
+            ? ListView.builder(
+                itemCount: shows.length,
+                itemBuilder: (context, i) => _tile(shows[i]),
+              )
+            : GridView.builder(
+                padding: const EdgeInsets.all(8),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 360,
+                  mainAxisExtent: 80,
+                ),
+                itemCount: shows.length,
+                itemBuilder: (context, i) => Card(child: _tile(shows[i])),
+              ),
       ),
     );
   }
+
+  Widget _tile(Show show) =>
+      ShowTile(show: show, onTap: () => _openDetail(show));
 }
