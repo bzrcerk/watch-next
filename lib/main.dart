@@ -10,6 +10,8 @@ import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
 import 'features/shows/fake_shows_repository.dart';
+import 'features/shows/show.dart';
+import 'features/shows/show_detail_screen.dart';
 import 'features/shows/shows_model.dart';
 import 'features/shows/shows_repository.dart';
 import 'features/watchlist/entry_form_screen.dart';
@@ -77,6 +79,9 @@ class WatchNextApp extends StatelessWidget {
         routes: {
           Routes.login: (_) => const LoginScreen(),
           Routes.shows: (_) => const HomeScreen(),
+          Routes.showDetail: (context) => ShowDetailScreen(
+            show: ModalRoute.settingsOf(context)?.arguments as Show,
+          ),
           Routes.entryForm: (context) => EntryFormScreen(
             entry: ModalRoute.settingsOf(context)?.arguments as WatchEntry,
           ),
