@@ -1,0 +1,6 @@
+{
+  "SHOWS_HOST": "api.tvmaze.com",
+  "WATCHLIST_HOST": "6b152fb8aa93651fbc363556.mockapi.io",
+  "ENV": "local",
+  "USE_FAKES": "false"
+}

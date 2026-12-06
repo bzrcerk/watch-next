@@ -19,7 +19,7 @@
 |---|---|---|---|
 | Networking core | `lib/core/api/` (ApiClient, ApiException) | **Nikita** | Amina |
 | Shared views | `lib/core/widgets/` | **Nikita** | Amina |
-| Environment | `lib/core/env.dart`, `env/` | **Nikita** | Amina |
+| Environment | `lib/core/env.dart`, `env/` | **Amina** | Nikita |
 | **Shows (catalogue)** | `lib/features/shows/` | **Nikita** | Amina |
 | Settings + About | `lib/features/settings/` (except the photo) | **Nikita** | Amina |
 | Secure storage | `lib/core/storage/` | **Amina** | Nikita |
