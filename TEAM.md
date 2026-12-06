@@ -9,7 +9,7 @@
 
 **App:** WatchNext, a TV-series tracker
 **Catalogue:** TVMaze (`https://api.tvmaze.com`), public, read-only, no key
-**Collection backend:** MockAPI.io, resource `watchlist`, base URL: `https://TODO.mockapi.io/api/v1/watchlist`
+**Collection backend:** MockAPI.io, resource `watchlist`, base URL: `https://6b152fb8aa93651fbc363556.mockapi.io/api/v1/watchlist`
 
 ---
 
