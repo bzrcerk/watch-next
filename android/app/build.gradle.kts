@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.example.watch_next_f"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android needs API 37 to compile against (targetSdk is unchanged).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
