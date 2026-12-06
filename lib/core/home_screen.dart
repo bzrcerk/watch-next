@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../features/watchlist/watchlist_screen.dart';
+
 // R28: the main navigation. IndexedStack keeps each tab's state (search text,
 // scroll position) when the user switches tabs.
 class HomeScreen extends StatefulWidget {
@@ -17,11 +19,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: IndexedStack(
         index: _tab,
-        // Phase 2 / 3 replace the placeholders with ShowsScreen,
-        // WatchlistScreen and SettingsScreen.
+        // Phase 2 / 3 replace the placeholders with ShowsScreen and
+        // SettingsScreen.
         children: [
           _placeholder('Shows'),
-          _placeholder('Watchlist'),
+          WatchlistScreen(onGoToShows: () => setState(() => _tab = 0)),
           _placeholder('Settings'),
         ],
       ),

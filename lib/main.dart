@@ -36,7 +36,11 @@ class WatchNextApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ShowsModel(shows)),
-        ChangeNotifierProvider(create: (_) => WatchlistModel(watchlist)),
+        // Loaded at start: the show detail needs `contains` before the
+        // Watchlist tab is ever opened.
+        ChangeNotifierProvider(
+          create: (_) => WatchlistModel(watchlist)..load(),
+        ),
       ],
       child: MaterialApp(
         title: 'WatchNext',

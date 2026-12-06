@@ -19,7 +19,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.bookmark_border));
     await tester.pumpAndSettle();
 
-    expect(find.text('Watchlist: coming soon'), findsOneWidget);
+    await tester.pumpAndSettle(); // the fake watchlist loads
+    expect(find.text('Breaking Bad'), findsOneWidget);
     expect(find.text('Shows: coming soon'), findsNothing);
   });
 }
