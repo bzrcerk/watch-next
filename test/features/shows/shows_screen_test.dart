@@ -19,6 +19,24 @@ Widget _ownedApp() => ChangeNotifierProvider(
 );
 
 void main() {
+  // Test 8
+  testWidgets('error → Retry → spinner', (tester) async {
+    final model = ShowsModel(FakeShowsRepository(fail: true, delay: _delay));
+    await tester.pumpWidget(_app(model));
+
+    final searching = model.search('breaking');
+    await tester.pump(_delay);
+    await searching;
+    await tester.pump();
+    expect(find.text('No connection'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pump(_delay); // let the retry finish
+  });
+
   testWidgets('a list below 600 px, a grid from 600 px', (tester) async {
     final model = ShowsModel(FakeShowsRepository());
     // runAsync: the fake's Future.delayed needs the real clock.
