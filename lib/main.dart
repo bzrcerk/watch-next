@@ -7,6 +7,8 @@ import 'core/env.dart';
 import 'core/home_screen.dart';
 import 'core/routes.dart';
 import 'core/storage/secure_store.dart';
+import 'features/auth/auth_model.dart';
+import 'features/auth/login_screen.dart';
 import 'features/shows/fake_shows_repository.dart';
 import 'features/shows/shows_model.dart';
 import 'features/shows/shows_repository.dart';
@@ -18,7 +20,12 @@ import 'features/watchlist/watchlist_model.dart';
 import 'features/watchlist/watchlist_repository.dart';
 
 // Composition root (R19): the only place that picks fakes or real repositories.
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const store = SecureStore();
+  // R28, R29: the first screen depends on the stored token.
+  final signedIn = await store.readToken() != null;
+
   // ponytail: HttpShowsRepository arrives with Nikita's phase 3; until then
   // the real mode runs Shows on the fake.
   final ShowsRepository shows = Env.useFakes
@@ -27,26 +34,35 @@ void main() {
   final WatchlistRepository watchlist = Env.useFakes
       ? FakeWatchlistRepository()
       : HttpWatchlistRepository(
-          ApiClient(
-            http.Client(),
-            host: Env.watchlistHost,
-            store: const SecureStore(),
-          ),
+          ApiClient(http.Client(), host: Env.watchlistHost, store: store),
         );
 
-  runApp(WatchNextApp(shows: shows, watchlist: watchlist));
+  runApp(
+    WatchNextApp(
+      shows: shows,
+      watchlist: watchlist,
+      auth: AuthModel(store, signedIn: signedIn),
+    ),
+  );
 }
 
 class WatchNextApp extends StatelessWidget {
-  const WatchNextApp({super.key, required this.shows, required this.watchlist});
+  const WatchNextApp({
+    super.key,
+    required this.shows,
+    required this.watchlist,
+    required this.auth,
+  });
 
   final ShowsRepository shows;
   final WatchlistRepository watchlist;
+  final AuthModel auth;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider.value(value: auth),
         ChangeNotifierProvider(create: (_) => ShowsModel(shows)),
         // Loaded at start: the show detail needs `contains` before the
         // Watchlist tab is ever opened.
@@ -57,8 +73,9 @@ class WatchNextApp extends StatelessWidget {
       child: MaterialApp(
         title: 'WatchNext',
         theme: ThemeData(colorSchemeSeed: Colors.indigo),
-        initialRoute: Routes.shows,
+        initialRoute: auth.signedIn ? Routes.shows : Routes.login,
         routes: {
+          Routes.login: (_) => const LoginScreen(),
           Routes.shows: (_) => const HomeScreen(),
           Routes.entryForm: (context) => EntryFormScreen(
             entry: ModalRoute.settingsOf(context)?.arguments as WatchEntry,

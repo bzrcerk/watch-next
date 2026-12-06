@@ -1,6 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../features/auth/auth_model.dart';
 
 import '../features/watchlist/watchlist_screen.dart';
+import 'routes.dart';
 
 // R28: the main navigation. IndexedStack keeps each tab's state (search text,
 // scroll position) when the user switches tabs.
@@ -24,7 +30,16 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           _placeholder('Shows'),
           WatchlistScreen(onGoToShows: () => setState(() => _tab = 0)),
-          _placeholder('Settings'),
+          _placeholder(
+            'Settings',
+            actions: [
+              IconButton(
+                tooltip: 'Sign out',
+                icon: const Icon(Icons.logout),
+                onPressed: _signOut,
+              ),
+            ],
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -46,11 +61,21 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  // R29: sign out deletes the token and leaves no way back. Moves into
+  // Nikita's SettingsScreen when it replaces the placeholder.
+  Future<void> _signOut() async {
+    await context.read<AuthModel>().logout();
+    if (!mounted) return;
+    unawaited(
+      Navigator.pushNamedAndRemoveUntil(context, Routes.login, (_) => false),
+    );
+  }
 }
 
 // ponytail: a function, not a class (one class per file, R34); goes away when
 // the last real tab screen lands.
-Widget _placeholder(String title) => Scaffold(
-  appBar: AppBar(title: Text(title)),
+Widget _placeholder(String title, {List<Widget>? actions}) => Scaffold(
+  appBar: AppBar(title: Text(title), actions: actions),
   body: Center(child: Text('$title: coming soon')),
 );
