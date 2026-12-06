@@ -11,6 +11,7 @@ import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
 import 'features/shows/fake_shows_repository.dart';
 import 'features/shows/http_shows_repository.dart';
+import 'features/shows/shows_cache.dart';
 import 'features/shows/show.dart';
 import 'features/shows/show_detail_screen.dart';
 import 'features/shows/shows_model.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
       ? FakeShowsRepository()
       : HttpShowsRepository(
           ApiClient(http.Client(), host: Env.showsHost, store: store),
+          const ShowsCache(),
         );
   final WatchlistRepository watchlist = Env.useFakes
       ? FakeWatchlistRepository()

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -7,6 +8,8 @@ import 'package:watch_next_f/core/api/api_client.dart';
 import 'package:watch_next_f/core/api/api_exception.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/shows/http_shows_repository.dart';
+import 'package:watch_next_f/features/shows/show.dart';
+import 'package:watch_next_f/features/shows/shows_cache.dart';
 
 class _NoToken implements SecureStore {
   @override
@@ -19,9 +22,27 @@ class _NoToken implements SecureStore {
   Future<void> deleteToken() async {}
 }
 
-HttpShowsRepository _repo(MockClientHandler handler) => HttpShowsRepository(
-  ApiClient(MockClient(handler), host: 'example.com', store: _NoToken()),
-);
+// In memory: tests never touch the disk.
+class _MemoryCache implements ShowsCache {
+  String? query;
+  List<Show>? items;
+
+  @override
+  Future<void> write(String query, List<Show> items) async {
+    this.query = query;
+    this.items = items;
+  }
+
+  @override
+  Future<List<Show>?> read(String query) async =>
+      query == this.query ? items : null;
+}
+
+HttpShowsRepository _repo(MockClientHandler handler, [ShowsCache? cache]) =>
+    HttpShowsRepository(
+      ApiClient(MockClient(handler), host: 'example.com', store: _NoToken()),
+      cache ?? _MemoryCache(),
+    );
 
 // The fields Show.fromJson needs, in TVMaze's shape.
 Map<String, Object?> _show(Object? id) => {
@@ -45,11 +66,40 @@ void main() {
       );
     });
 
-    final shows = await repo.search('breaking');
+    final result = await repo.search('breaking');
 
     expect(sent.path, '/search/shows');
     expect(sent.queryParameters['q'], 'breaking');
-    expect(shows.single.id, 169);
+    expect(result.items.single.id, 169);
+    expect(result.fromCache, isFalse);
+  });
+
+  // R30
+  test('offline → the saved search with fromCache: true', () async {
+    final cache = _MemoryCache();
+    var online = true;
+    final repo = _repo((_) async {
+      if (!online) throw const SocketException('offline');
+      return http.Response(
+        jsonEncode([
+          {'score': 0.9, 'show': _show(169)},
+        ]),
+        200,
+      );
+    }, cache);
+    await repo.search('breaking'); // saved
+
+    online = false;
+    final result = await repo.search('breaking');
+
+    expect(result.fromCache, isTrue);
+    expect(result.items.single.id, 169);
+  });
+
+  test('offline with nothing saved → NoConnectionException', () {
+    final repo = _repo((_) => throw const SocketException('offline'));
+
+    expect(repo.search('breaking'), throwsA(isA<NoConnectionException>()));
   });
 
   test('a wrong type → BadResponseException naming shows', () {
