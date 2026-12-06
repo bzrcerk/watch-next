@@ -14,6 +14,12 @@ class _FakeStore implements SecureStore {
 
   @override
   Future<String?> readToken() async => token;
+
+  @override
+  Future<void> writeToken(String token) async {}
+
+  @override
+  Future<void> deleteToken() async {}
 }
 
 ApiClient _client(MockClientHandler handler, {String? token}) => ApiClient(
