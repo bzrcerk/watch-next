@@ -15,7 +15,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [ ] Postman: TVMaze search + detail + a 404 → `docs/` — **Nikita**
 - [x] Postman: MockAPI list / create (201) / update / delete → `docs/` — **Amina**
 - [ ] Fill `TEAM.md` (names, emails, split, workflow) and commit it — **both** · R1
-- [ ] Agree on the contracts in `TEAM.md` §3 and merge the empty signatures — **both**
+- [x] Agree on the contracts in `TEAM.md` §3 and merge the empty signatures — **both**
 
 ## Phase 1 — Foundations + fakes (days 2–4)
 
@@ -86,7 +86,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [x] `docs/trace.md`: plant a crash, annotate message / first own frame with column / path — R38
 
 **Both**
-- [ ] No `build()` over 60 lines; one class per file; `test/` mirrors `lib/` — R34
+- [x] No `build()` over 60 lines; one class per file; `test/` mirrors `lib/` — R34
 - [ ] `flutter analyze` 0 · `dart format .` clean · both outputs pasted in README — R37
 
 ## Phase 5 — Release (days 13–14)
