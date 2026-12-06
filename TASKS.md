@@ -13,7 +13,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [x] `flutter create watch_next`; add `flutter_lints`, `unawaited_futures`, `avoid_print` to `analysis_options.yaml` — **Nikita** · R37
 - [x] Create the MockAPI project and the `watchlist` resource with the `WatchEntry` fields; put the base URL into `TEAM.md` — **Amina** · R8
 - [ ] Postman: TVMaze search + detail + a 404 → `docs/` — **Nikita**
-- [ ] Postman: MockAPI list / create (201) / update / delete → `docs/` — **Amina**
+- [x] Postman: MockAPI list / create (201) / update / delete → `docs/` — **Amina**
 - [ ] Fill `TEAM.md` (names, emails, split, workflow) and commit it — **both** · R1
 - [ ] Agree on the contracts in `TEAM.md` §3 and merge the empty signatures — **both**
 
@@ -66,9 +66,9 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [x] Tests 5, 6, 7 (`MockClient` 404 / 500 / SocketException) — R35
 
 **Amina**
-- [ ] `HttpWatchlistRepository`: getAll / getById / create (201) / update / delete — R8, R15
-- [ ] `AuthModel` + login screen; first screen depends on the token; sign out clears it — R26, R28, R29
-- [ ] Test 14 (`MockClient` create / delete) — R35
+- [x] `HttpWatchlistRepository`: getAll / getById / create (201) / update / delete — R8, R15
+- [x] `AuthModel` + login screen; first screen depends on the token; sign out clears it — R26, R28, R29
+- [x] Test 14 (`MockClient` create / delete) — R35
 
 ✅ Checkpoint: real data on the emulator and on a phone; airplane mode shows the cached search with the banner.
 
