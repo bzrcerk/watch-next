@@ -1,24 +1,41 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:watch_next_f/features/settings/settings_model.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
 import 'package:watch_next_f/features/shows/shows_model.dart';
 import 'package:watch_next_f/features/shows/shows_screen.dart';
 
-Widget _app(ShowsModel model) => ChangeNotifierProvider.value(
-  value: model,
+late SettingsModel _settings;
+
+Widget _app(ShowsModel model) => MultiProvider(
+  providers: [
+    ChangeNotifierProvider.value(value: model),
+    ChangeNotifierProvider.value(value: _settings),
+  ],
   child: const MaterialApp(home: ShowsScreen()),
 );
 
 const _delay = Duration(milliseconds: 100);
 
 // The model lives inside the tree, so pumping another widget disposes it.
-Widget _ownedApp() => ChangeNotifierProvider(
-  create: (_) => ShowsModel(FakeShowsRepository(delay: _delay)),
+Widget _ownedApp() => MultiProvider(
+  providers: [
+    ChangeNotifierProvider(
+      create: (_) => ShowsModel(FakeShowsRepository(delay: _delay)),
+    ),
+    ChangeNotifierProvider.value(value: _settings),
+  ],
   child: const MaterialApp(home: ShowsScreen()),
 );
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({}); // in memory, no disk
+    _settings = SettingsModel(await SharedPreferences.getInstance());
+  });
+
   // Test 8
   testWidgets('error → Retry → spinner', (tester) async {
     final model = ShowsModel(FakeShowsRepository(fail: true, delay: _delay));

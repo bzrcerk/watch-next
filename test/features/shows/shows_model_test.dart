@@ -35,6 +35,18 @@ void main() {
     expect(model.error, isNull);
   });
 
+  // R16, R20
+  test('visibleItems hides ended shows only when asked', () async {
+    final model = ShowsModel(FakeShowsRepository());
+    await model.search('e'); // Breaking Bad, Game of Thrones (ended), Severance
+
+    expect(model.visibleItems(hideEnded: false), hasLength(3));
+    expect(model.visibleItems(hideEnded: true).map((s) => s.name), [
+      'Severance',
+    ]);
+    expect(model.items, hasLength(3)); // items itself is never filtered
+  });
+
   test(
     'fromCache comes from the repository and resets on a new search',
     () async {

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/auth/auth_model.dart';
+import 'package:watch_next_f/features/settings/settings_model.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
 import 'package:watch_next_f/features/watchlist/fake_watchlist_repository.dart';
 import 'package:watch_next_f/main.dart';
@@ -21,13 +23,21 @@ class _MemoryStore implements SecureStore {
 
 const _delay = Duration(milliseconds: 100);
 
+late SharedPreferences _prefs;
+
 Widget _app(_MemoryStore store, {required bool signedIn}) => WatchNextApp(
   shows: FakeShowsRepository(),
   watchlist: FakeWatchlistRepository(),
   auth: AuthModel(store, signedIn: signedIn, delay: _delay),
+  settings: SettingsModel(_prefs),
 );
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({}); // in memory, no disk
+    _prefs = await SharedPreferences.getInstance();
+  });
+
   testWidgets('signed in: starts on Shows; the NavigationBar switches tabs', (
     tester,
   ) async {
