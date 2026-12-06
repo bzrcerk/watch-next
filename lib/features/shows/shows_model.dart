@@ -23,6 +23,14 @@ class ShowsModel extends ChangeNotifier {
   ApiException? get error => _error;
   bool get fromCache => _fromCache;
 
+  // R16, R20: the list the screen shows; the setting comes from SettingsModel.
+  List<Show> visibleItems({required bool hideEnded}) => hideEnded
+      ? [
+          for (final show in _items)
+            if (show.isRunning) show,
+        ]
+      : _items;
+
   Future<void> search(String text) async {
     final query = text.trim();
     _query = query;

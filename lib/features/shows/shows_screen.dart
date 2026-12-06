@@ -10,6 +10,7 @@ import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
 import '../../core/widgets/stale_banner.dart';
+import '../settings/settings_model.dart';
 import 'show.dart';
 import 'shows_model.dart';
 import 'widgets/show_tile.dart';
@@ -67,6 +68,7 @@ class _ShowsScreenState extends State<ShowsScreen> {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<ShowsModel>();
+    final hideEnded = context.select<SettingsModel, bool>((s) => s.hideEnded);
     return Scaffold(
       appBar: AppBar(title: const Text('Shows')),
       body: Column(
@@ -88,13 +90,15 @@ class _ShowsScreenState extends State<ShowsScreen> {
           ),
           // R30: only when the list came from the offline cache.
           if (model.fromCache) StaleBanner(onRetry: model.retry),
-          Expanded(child: _body(model)),
+          Expanded(
+            child: _body(model, model.visibleItems(hideEnded: hideEnded)),
+          ),
         ],
       ),
     );
   }
 
-  Widget _body(ShowsModel model) {
+  Widget _body(ShowsModel model, List<Show> shows) {
     final error = model.error;
     if (model.loading && model.items.isEmpty) return const LoadingView();
     if (error != null) {
@@ -110,14 +114,13 @@ class _ShowsScreenState extends State<ShowsScreen> {
         onAction: _searchFocus.requestFocus,
       );
     }
-    if (model.items.isEmpty) {
+    if (shows.isEmpty) {
       return EmptyView(
         text: 'No series match "${model.query}"',
         actionLabel: 'Clear search',
         onAction: _clear,
       );
     }
-    final shows = model.items;
     return RefreshIndicator(
       onRefresh: model.retry,
       child: LayoutBuilder(
