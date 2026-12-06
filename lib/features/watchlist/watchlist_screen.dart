@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -67,6 +69,13 @@ class WatchlistScreen extends StatelessWidget {
       title: Text(entry.showName),
       subtitle: Text(
         'S${entry.season} · E${entry.episode} · ${entry.status.name}',
+      ),
+      // The same confirm + delete as the swipe; a second tap while the request
+      // is in flight sends nothing (WatchlistModel._save, R26).
+      trailing: IconButton(
+        tooltip: 'Remove',
+        icon: const Icon(Icons.delete_outline),
+        onPressed: () => unawaited(_delete(context, entry)),
       ),
     ),
   );
