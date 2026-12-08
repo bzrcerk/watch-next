@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow `version:` in `pubspec.yaml` (F15).
+
+## [Unreleased]
+
+### Added
+- Shows: search TVMaze as you type (400 ms debounce), a grid from 600 px, the show detail with network, schedule and the official site, an offline cache with a stale banner.
+- Watchlist on MockAPI: list with four states, add from a show, edit in a form with validators and date pickers, delete after a confirm; a grid from 600 px.
+- "Your progress" on the show detail, joining the catalogue show with the watchlist entry.
+- Fake login with the token in secure storage; a 401 from either API signs out and opens login.
+- Settings (dark mode, hide ended shows), About (version, mode, environment, hosts), a profile photo from the camera or the gallery.
+- Offline mode with `--dart-define=USE_FAKES=true`.
+- Own icon, Android 12 splash and the name "WatchNext".
+
+### Fixed
+- Grid cards no longer cut their text with the largest system font.
+
+<!--
+At each release: rename [Unreleased] to the version and the date, bump
+`version:` in pubspec.yaml, and start a new empty [Unreleased].
+
+## [1.0.0] - YYYY-MM-DD   (week 15 milestone, Nikita)
+## [1.1.0] - YYYY-MM-DD   (exam session, full scope)
+-->
