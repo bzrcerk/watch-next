@@ -1,5 +1,6 @@
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/api/json_field.dart';
 import 'show.dart';
 import 'shows_cache.dart';
 import 'shows_repository.dart';
@@ -52,9 +53,7 @@ List<Show> _parseSearch(Object? body) {
     }
     return shows;
   } on TypeError catch (e) {
-    throw BadResponseException('shows: $e');
-  } on FormatException catch (e) {
-    throw BadResponseException('shows: ${e.message}'); // a bad date
+    throw badBody('shows', e);
   }
 }
 
@@ -62,8 +61,6 @@ Show _parseShow(Object? body) {
   try {
     return Show.fromJson(body as Map<String, dynamic>);
   } on TypeError catch (e) {
-    throw BadResponseException('shows: $e');
-  } on FormatException catch (e) {
-    throw BadResponseException('shows: ${e.message}');
+    throw badBody('shows', e);
   }
 }

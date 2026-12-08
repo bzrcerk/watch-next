@@ -1,4 +1,5 @@
 import 'watch_status.dart';
+import '../../core/api/json_field.dart';
 
 // R13: one entry of the user's watchlist (MockAPI `watchlist` resource).
 // Made by: HttpWatchlistRepository (fromJson), EntryFormScreen,
@@ -23,20 +24,36 @@ class WatchEntry {
   // the repository turns both into BadResponseException('watchlist.<field>: …')
   // (R15). No `!` here (R14).
   factory WatchEntry.fromJson(Map<String, dynamic> json) {
-    final finishedAt = json['finishedAt'] as String?;
+    // readField: a failure names its field (F10), e.g. "season".
     return WatchEntry(
-      id: json['id'] as String,
-      showId: (json['showId'] as num).toInt(),
-      showName: json['showName'] as String,
-      posterUrl: json['posterUrl'] as String?,
-      status: WatchStatus.values.byName(json['status'] as String),
-      season: (json['season'] as num).toInt(),
-      episode: (json['episode'] as num).toInt(),
-      totalEpisodes: (json['totalEpisodes'] as num?)?.toInt(),
-      rating: (json['rating'] as num?)?.toInt(),
-      startedAt: DateTime.parse(json['startedAt'] as String),
-      finishedAt: finishedAt == null ? null : DateTime.parse(finishedAt),
-      note: json['note'] as String,
+      id: readField(json, 'id', (v) => v as String),
+      showId: readField(json, 'showId', (v) => (v as num).toInt()),
+      showName: readField(json, 'showName', (v) => v as String),
+      posterUrl: readField(json, 'posterUrl', (v) => v as String?),
+      status: readField(
+        json,
+        'status',
+        (v) => WatchStatus.values.byName(v as String),
+      ),
+      season: readField(json, 'season', (v) => (v as num).toInt()),
+      episode: readField(json, 'episode', (v) => (v as num).toInt()),
+      totalEpisodes: readField(
+        json,
+        'totalEpisodes',
+        (v) => (v as num?)?.toInt(),
+      ),
+      rating: readField(json, 'rating', (v) => (v as num?)?.toInt()),
+      startedAt: readField(
+        json,
+        'startedAt',
+        (v) => DateTime.parse(v as String),
+      ),
+      finishedAt: readField(
+        json,
+        'finishedAt',
+        (v) => v == null ? null : DateTime.parse(v as String),
+      ),
+      note: readField(json, 'note', (v) => v as String),
     );
   }
 

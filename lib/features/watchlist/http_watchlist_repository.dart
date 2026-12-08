@@ -1,5 +1,5 @@
 import '../../core/api/api_client.dart';
-import '../../core/api/api_exception.dart';
+import '../../core/api/json_field.dart';
 import 'watch_entry.dart';
 import 'watchlist_repository.dart';
 
@@ -47,10 +47,11 @@ class HttpWatchlistRepository implements WatchlistRepository {
   }
 }
 
-// R15: a body of the wrong shape becomes BadResponseException, never a
-// TypeError on a screen.
-// TypeError: a failed cast; ArgumentError: an unknown status name;
-// FormatException: a date DateTime.parse cannot read.
+// R15, F10: a body of the wrong shape becomes BadResponseException, never a
+// TypeError on a screen. A bad field arrives as JsonFieldError (a TypeError
+// with the field name: a failed cast, an unknown status, a bad date); the
+// body itself not being a list / map is a plain TypeError. badBody logs the
+// field and builds the exception.
 List<WatchEntry> _parseList(Object? body) {
   try {
     final list = body as List;
@@ -59,11 +60,7 @@ List<WatchEntry> _parseList(Object? body) {
         WatchEntry.fromJson(json as Map<String, dynamic>),
     ];
   } on TypeError catch (e) {
-    throw BadResponseException('watchlist: $e');
-  } on ArgumentError catch (e) {
-    throw BadResponseException('watchlist: ${e.message}');
-  } on FormatException catch (e) {
-    throw BadResponseException('watchlist: ${e.message}');
+    throw badBody('watchlist', e);
   }
 }
 
@@ -71,10 +68,6 @@ WatchEntry _parseEntry(Object? body) {
   try {
     return WatchEntry.fromJson(body as Map<String, dynamic>);
   } on TypeError catch (e) {
-    throw BadResponseException('watchlist: $e');
-  } on ArgumentError catch (e) {
-    throw BadResponseException('watchlist: ${e.message}');
-  } on FormatException catch (e) {
-    throw BadResponseException('watchlist: ${e.message}');
+    throw badBody('watchlist', e);
   }
 }

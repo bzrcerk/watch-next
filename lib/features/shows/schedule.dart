@@ -1,10 +1,16 @@
+import '../../core/api/json_field.dart';
+
 class Schedule {
   const Schedule({required this.time, required this.days});
 
   factory Schedule.fromJson(Map<String, dynamic> json) => Schedule(
-    time: json['time'] as String,
+    time: readField(json, 'time', (v) => v as String),
     // Each element is cast now, so a wrong type fails inside fromJson.
-    days: [for (final day in json['days'] as List) day as String],
+    days: readField(
+      json,
+      'days',
+      (v) => [for (final day in v as List) day as String],
+    ),
   );
 
   final String time;
