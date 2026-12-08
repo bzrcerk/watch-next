@@ -82,8 +82,29 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  // R29: sign out deletes the token; AuthRedirect (main.dart) sees the
-  // change and replaces the whole stack with login, so there is no way back.
-  Future<void> _signOut(BuildContext context) =>
-      context.read<AuthModel>().logout();
+  // R29, F7: sign out is destructive, so it asks first. Then logout deletes
+  // the token and AuthRedirect (main.dart) replaces the whole stack with
+  // login, so there is no way back.
+  Future<void> _signOut(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('You will need to sign in again.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return; // Cancel or tapped outside
+    if (!context.mounted) return;
+    await context.read<AuthModel>().logout();
+  }
 }
