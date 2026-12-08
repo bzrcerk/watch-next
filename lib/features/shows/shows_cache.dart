@@ -5,8 +5,11 @@ import 'package:path_provider/path_provider.dart';
 
 import 'show.dart';
 
-// R30: the last good search {query, items} in Documents (never Temporary:
-// the system may clear it). Tests replace it with an in-memory fake.
+// R30: the last good search, saved as one file:
+//   Documents/shows_cache.json = {"query": "...", "items": [show, ...]}
+// Documents, never Temporary: the system may clear Temporary.
+// Built in: main.dart. Used by: HttpShowsRepository.
+// Tests replace it with an in-memory fake (tests never touch the disk).
 class ShowsCache {
   const ShowsCache();
 

@@ -7,8 +7,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 // R31, R32: profile photo from the camera or the gallery, kept in Documents as
-// avatar.jpg so it survives a restart. onChanged hands the file name to
-// SettingsModel.setAvatar (Nikita) for shared_preferences.
+// avatar.jpg so it survives a restart.
+// Used by: SettingsScreen. onChanged hands the file name to
+// SettingsModel.setAvatar for shared_preferences.
+// Flow: tap → Camera / Gallery sheet → (camera) permission → pick → save.
 class ProfilePhoto extends StatefulWidget {
   const ProfilePhoto({super.key, this.onChanged});
 
@@ -131,7 +133,7 @@ class _ProfilePhotoState extends State<ProfilePhoto> {
         ],
       ),
     );
-    if (open ?? false) await openAppSettings();
+    if (open == true) await openAppSettings();
   }
 
   Future<void> _pickAndSave(ImageSource source) async {

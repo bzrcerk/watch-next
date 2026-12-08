@@ -40,11 +40,11 @@ Login is fake: any email with `@` and a password of 8+ characters.
 
 ## Tests
 
-38 tests, all offline (`MockClient`, fakes, mocked platform channels).
+53 tests, all offline (`MockClient`, fakes, mocked platform channels).
 
 ```
 $ flutter test
-00:12 +38: All tests passed!
+00:12 +53: All tests passed!
 ```
 
 ## Code quality (R37)

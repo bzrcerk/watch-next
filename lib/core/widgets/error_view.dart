@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-// The screen picks the message in its exhaustive switch on ApiException;
+// R21: the error state. Used by: ShowsScreen, WatchlistScreen.
+// The message comes from errorMessage (the exhaustive switch on ApiException);
 // onRetry is null when retrying cannot help (BadResponseException).
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, this.onRetry});

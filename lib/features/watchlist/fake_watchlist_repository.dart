@@ -3,6 +3,8 @@ import 'watch_entry.dart';
 import 'watch_status.dart';
 import 'watchlist_repository.dart';
 
+// R7: the watchlist without network. Used with --dart-define=USE_FAKES=true
+// (main.dart) and in the tests.
 // In memory, one list per instance, so every test starts from the same two
 // entries. `fail: true` throws NoConnectionException, so the error state can
 // be shown offline.

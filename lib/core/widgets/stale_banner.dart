@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 // R30: shown above the list only when the data came from the offline cache.
+// Used by: ShowsScreen (when ShowsModel.fromCache is true).
 class StaleBanner extends StatelessWidget {
   const StaleBanner({super.key, required this.onRetry});
 

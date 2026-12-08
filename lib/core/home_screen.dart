@@ -4,8 +4,10 @@ import '../features/settings/settings_screen.dart';
 import '../features/shows/shows_screen.dart';
 import '../features/watchlist/watchlist_screen.dart';
 
-// R28: the main navigation. IndexedStack keeps each tab's state (search text,
-// scroll position) when the user switches tabs.
+// Route: Routes.shows (after login). R28: the main navigation:
+// a NavigationBar with three tabs, Shows · Watchlist · Settings.
+// IndexedStack keeps each tab's state (search text, scroll position) when the
+// user switches tabs.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
