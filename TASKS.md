@@ -60,9 +60,9 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 ## Phase 3 — Real APIs + storage (days 8–10)
 
 **Nikita**
-- [ ] `HttpShowsRepository`: search unwraps `{score, show}`; detail; bad JSON → `BadResponseException('shows.<field>: …')` — R7, R15
-- [ ] `ShowsCache` in Documents; return the cache with `fromCache: true` on `NoConnectionException`; with no cache, the honest offline view — R30
-- [ ] `SettingsModel` (dark, hide ended) + settings screen; read before `runApp` — R20, R32
+- [x] `HttpShowsRepository`: search unwraps `{score, show}`; detail; bad JSON → `BadResponseException('shows.<field>: …')` — R7, R15
+- [x] `ShowsCache` in Documents; return the cache with `fromCache: true` on `NoConnectionException`; with no cache, the honest offline view — R30
+- [x] `SettingsModel` (dark, hide ended) + settings screen; read before `runApp` — R20, R32
 - [x] Tests 5, 6, 7 (`MockClient` 404 / 500 / SocketException) — R35
 
 **Amina**
@@ -76,8 +76,8 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 
 **Nikita**
 - [x] `env.dart` (`SHOWS_HOST`, `WATCHLIST_HOST`, `ENV`, `USE_FAKES`), `env/local.json`, `env/prod.json` — **Amina**, done early in phase 1 (#11) — R41
-- [ ] About screen: version (build), mode, env, hosts, licences, TVMaze credit — R41
-- [ ] Developer host field only behind `kDebugMode` — R41
+- [x] About screen: version (build), mode, env, hosts, licences, TVMaze credit — R41
+- [x] Developer host field only behind `kDebugMode` — R41
 - [ ] `docs/packages.md`: one verdict per package (from pub.dev) — R33
 
 **Amina**
@@ -87,7 +87,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 
 **Both**
 - [x] No `build()` over 60 lines; one class per file; `test/` mirrors `lib/` — R34
-- [ ] `flutter analyze` 0 · `dart format .` clean · both outputs pasted in README — R37
+- [x] `flutter analyze` 0 · `dart format .` clean · both outputs pasted in README — R37
 
 ## Phase 5 — Release (days 13–14)
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
@@ -10,6 +11,7 @@ import 'core/routes.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/login_screen.dart';
+import 'features/settings/about_screen.dart';
 import 'features/settings/settings_model.dart';
 import 'features/shows/fake_shows_repository.dart';
 import 'features/shows/http_shows_repository.dart';
@@ -50,8 +52,12 @@ Future<void> main() async {
       ApiClient(http.Client(), host: Env.showsHost, store: store),
       const ShowsCache(),
     );
+    // R41: the developer host from Settings counts only in a debug build.
+    final watchlistHost = kDebugMode
+        ? settings.devHost ?? Env.watchlistHost
+        : Env.watchlistHost;
     watchlist = HttpWatchlistRepository(
-      ApiClient(http.Client(), host: Env.watchlistHost, store: store),
+      ApiClient(http.Client(), host: watchlistHost, store: store),
     );
   }
 
@@ -128,6 +134,7 @@ class WatchNextApp extends StatelessWidget {
         final show = ModalRoute.settingsOf(context)?.arguments as Show;
         return ShowDetailScreen(show: show);
       },
+      Routes.about: (_) => const AboutScreen(),
       Routes.entryForm: (context) {
         final entry = ModalRoute.settingsOf(context)?.arguments as WatchEntry;
         return EntryFormScreen(entry: entry);

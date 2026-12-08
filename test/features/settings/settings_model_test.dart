@@ -20,4 +20,18 @@ void main() {
     expect(restarted.hideEnded, isTrue);
     expect(restarted.avatarFile, 'avatar.jpg');
   });
+
+  // R41: the developer host is saved; an empty field goes back to Env.
+  test('saves the developer host, empty clears it', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final settings = SettingsModel(prefs);
+    expect(settings.devHost, isNull);
+
+    await settings.setDevHost(' my.mockapi.io ');
+    expect(SettingsModel(prefs).devHost, 'my.mockapi.io');
+
+    await settings.setDevHost('');
+    expect(SettingsModel(prefs).devHost, isNull);
+  });
 }

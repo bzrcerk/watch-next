@@ -1,7 +1,6 @@
 // R28: every route name lives here; screens navigate with these constants.
-// Registered in main.dart: login, shows (HomeScreen), showDetail, entryForm.
-// watchlist and settings are tabs inside HomeScreen, not separate routes;
-// about comes with the About screen (phase 4).
+// Registered in main.dart: login, shows (HomeScreen), showDetail, entryForm,
+// about. watchlist and settings are tabs inside HomeScreen, not separate routes.
 abstract final class Routes {
   static const login = '/login';
   static const shows = '/shows';
