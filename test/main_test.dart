@@ -96,4 +96,45 @@ void main() {
     expect(find.text('Enter an email'), findsOneWidget);
     expect(find.text('At least 8 characters'), findsOneWidget);
   });
+
+  // F6: the largest system font (2×) on a phone and on a tablet, through the
+  // three tabs with data on screen.
+  for (final size in const [Size(400, 800), Size(900, 800)]) {
+    testWidgets('F6: 2× font, ${size.width.toInt()} px wide: no overflow', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_app(_MemoryStore(), signedIn: true));
+
+      await tester.enterText(find.byType(TextField), 'a'); // all fake shows
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(find.text('Breaking Bad'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // Nothing is cut off: each show's last line stays inside its tile.
+      for (final tile in find.byType(ListTile).evaluate()) {
+        final box = tester.getRect(find.byWidget(tile.widget));
+        final texts = find.descendant(
+          of: find.byWidget(tile.widget),
+          matching: find.byType(Text),
+        );
+        for (final text in texts.evaluate()) {
+          expect(
+            tester.getRect(find.byWidget(text.widget)).bottom,
+            lessThanOrEqualTo(box.bottom),
+          );
+        }
+      }
+
+      await tester.tap(find.byIcon(Icons.bookmark_border));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 }
