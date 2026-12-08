@@ -84,4 +84,28 @@ void main() {
       expect(model.saving, isFalse);
     },
   );
+
+  // F10: someone deleted the entry on the server already.
+  test(
+    '404: update drops the entry and rethrows; delete counts as gone',
+    () async {
+      final repository = FakeWatchlistRepository();
+      final model = WatchlistModel(repository);
+      await model.load();
+      final severance = model.items.firstWhere((e) => e.showId == 44458);
+      final breakingBad = model.items.firstWhere((e) => e.showId == 169);
+      await repository.delete(severance.id);
+      await repository.delete(breakingBad.id);
+
+      await expectLater(
+        model.update(severance.copyWith(episode: 9)),
+        throwsA(isA<NotFoundException>()),
+      );
+      expect(model.contains(44458), isFalse);
+      expect(model.saving, isFalse);
+
+      expect(await model.delete(breakingBad.id), isTrue);
+      expect(model.contains(169), isFalse);
+    },
+  );
 }

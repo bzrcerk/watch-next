@@ -86,17 +86,27 @@ class WatchlistModel extends ChangeNotifier {
       final updated = await _repository.update(entry);
       _items = [for (final e in _items) e.id == updated.id ? updated : e];
       return updated;
+    } on NotFoundException {
+      // F10: deleted elsewhere (another phone). Drop it here too, then let
+      // the form say "gone" and go back.
+      _items = _items.where((e) => e.id != entry.id).toList();
+      rethrow;
     } finally {
       _setSaving(false);
     }
   }
 
-  // True when the server deleted it, false when nothing was sent.
+  // True when the entry is gone from the server, false when nothing was
+  // sent. A 404 counts as gone: someone deleted it already (F10).
   Future<bool> delete(String id) async {
     if (_saving) return false;
     _setSaving(true);
     try {
-      await _repository.delete(id);
+      try {
+        await _repository.delete(id);
+      } on NotFoundException {
+        // Already deleted on the server: the result the user wanted.
+      }
       _items = _items.where((e) => e.id != id).toList();
       return true;
     } finally {
