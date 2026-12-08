@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
@@ -10,6 +12,7 @@ import 'core/home_screen.dart';
 import 'core/routes.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
+import 'features/auth/auth_redirect.dart';
 import 'features/auth/login_screen.dart';
 import 'features/settings/about_screen.dart';
 import 'features/settings/settings_model.dart';
@@ -40,6 +43,9 @@ Future<void> main() async {
   final signedIn = await store.readToken() != null;
   // R20: settings are read before runApp, so the first frame has the theme.
   final settings = SettingsModel(await SharedPreferences.getInstance());
+  final auth = AuthModel(store, signedIn: signedIn);
+  // F3: a 401 from either API signs out; AuthRedirect then opens login.
+  void onUnauthorized() => unawaited(auth.logout());
 
   // 2. Repositories: fakes, or the real APIs.
   final ShowsRepository shows;
@@ -49,7 +55,12 @@ Future<void> main() async {
     watchlist = FakeWatchlistRepository();
   } else {
     shows = HttpShowsRepository(
-      ApiClient(http.Client(), host: Env.showsHost, store: store),
+      ApiClient(
+        http.Client(),
+        host: Env.showsHost,
+        store: store,
+        onUnauthorized: onUnauthorized,
+      ),
       const ShowsCache(),
     );
     // R41: the developer host from Settings counts only in a debug build.
@@ -57,7 +68,12 @@ Future<void> main() async {
         ? settings.devHost ?? Env.watchlistHost
         : Env.watchlistHost;
     watchlist = HttpWatchlistRepository(
-      ApiClient(http.Client(), host: watchlistHost, store: store),
+      ApiClient(
+        http.Client(),
+        host: watchlistHost,
+        store: store,
+        onUnauthorized: onUnauthorized,
+      ),
     );
   }
 
@@ -66,11 +82,14 @@ Future<void> main() async {
     WatchNextApp(
       shows: shows,
       watchlist: watchlist,
-      auth: AuthModel(store, signedIn: signedIn),
+      auth: auth,
       settings: settings,
     ),
   );
 }
+
+// One navigator for the app; AuthRedirect uses it to open login (F3).
+final _navigatorKey = GlobalKey<NavigatorState>();
 
 // Puts the models above every screen (provider) and builds MaterialApp.
 // The tests build it too, with fakes (test/main_test.dart).
@@ -108,16 +127,20 @@ class WatchNextApp extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final dark = context.watch<SettingsModel>().dark;
-          return MaterialApp(
-            title: 'WatchNext',
-            theme: ThemeData(colorSchemeSeed: Colors.indigo),
-            darkTheme: ThemeData(
-              colorSchemeSeed: Colors.indigo,
-              brightness: Brightness.dark,
+          return AuthRedirect(
+            navigatorKey: _navigatorKey,
+            child: MaterialApp(
+              navigatorKey: _navigatorKey,
+              title: 'WatchNext',
+              theme: ThemeData(colorSchemeSeed: Colors.indigo),
+              darkTheme: ThemeData(
+                colorSchemeSeed: Colors.indigo,
+                brightness: Brightness.dark,
+              ),
+              themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+              initialRoute: auth.signedIn ? Routes.shows : Routes.login,
+              routes: _routes(),
             ),
-            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-            initialRoute: auth.signedIn ? Routes.shows : Routes.login,
-            routes: _routes(),
           );
         },
       ),

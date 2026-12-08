@@ -85,4 +85,17 @@ void main() {
     );
     expect(await deleted.delete('/watchlist/1'), isNull);
   });
+
+  test('401 calls onUnauthorized once, then throws UnauthorizedException', () {
+    var calls = 0;
+    final api = ApiClient(
+      MockClient((_) async => http.Response('', 401)),
+      host: 'example.com',
+      store: _FakeStore('tok_old'),
+      onUnauthorized: () => calls++,
+    );
+
+    expect(api.get('/watchlist'), throwsA(isA<UnauthorizedException>()));
+    return Future<void>.delayed(Duration.zero, () => expect(calls, 1));
+  });
 }
