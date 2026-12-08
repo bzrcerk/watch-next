@@ -3,12 +3,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'show.dart';
 import 'widgets/add_to_watchlist_button.dart';
+import 'widgets/watch_progress_card.dart';
 
 // Route: Routes.showDetail (registered in main.dart).
 // Opened from: ShowsScreen, tap on a ShowTile; the Show is the route argument.
 // No request is made here: everything comes from that Show.
 // Leads to: the official site / TVMaze page (launchUrl, R27) and
-// WatchlistModel.create (AddToWatchlistButton).
+// WatchlistModel.create (AddToWatchlistButton), EntryFormScreen
+// (WatchProgressCard, when the show is already in the watchlist).
 class ShowDetailScreen extends StatelessWidget {
   const ShowDetailScreen({super.key, required this.show});
 
@@ -37,6 +39,8 @@ class ShowDetailScreen extends StatelessWidget {
           if (rating != null) Text('Rating $rating'),
           const SizedBox(height: 16),
           AddToWatchlistButton(show: show),
+          // F5: the user's own entry for this show, joined in WatchedShow.
+          WatchProgressCard(show: show),
           if (site != null)
             TextButton.icon(
               onPressed: () => _open(context, site),

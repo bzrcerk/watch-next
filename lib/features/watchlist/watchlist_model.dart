@@ -37,6 +37,14 @@ class WatchlistModel extends ChangeNotifier {
   // R36: "a show cannot be added twice" (AddToWatchlistButton, create()).
   bool contains(int showId) => _items.any((e) => e.showId == showId);
 
+  // F5: the entry for one catalogue show, or null (used by WatchedShow).
+  WatchEntry? entryFor(int showId) {
+    for (final e in _items) {
+      if (e.showId == showId) return e;
+    }
+    return null;
+  }
+
   Future<void> load() async {
     _loading = true;
     _error = null;

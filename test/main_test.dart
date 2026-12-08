@@ -1,11 +1,17 @@
+import 'dart:async';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:watch_next_f/core/api/api_client.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/auth/auth_model.dart';
 import 'package:watch_next_f/features/settings/settings_model.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
 import 'package:watch_next_f/features/watchlist/fake_watchlist_repository.dart';
+import 'package:watch_next_f/features/watchlist/http_watchlist_repository.dart';
 import 'package:watch_next_f/main.dart';
 
 class _MemoryStore implements SecureStore {
@@ -95,6 +101,32 @@ void main() {
 
     expect(find.text('Enter an email'), findsOneWidget);
     expect(find.text('At least 8 characters'), findsOneWidget);
+  });
+
+  // F3: the real chain: MockAPI answers 401 → ApiClient.onUnauthorized →
+  // AuthModel.logout → AuthRedirect opens login.
+  testWidgets('a 401 from the API signs out and opens login', (tester) async {
+    final store = _MemoryStore()..token = 'tok_expired';
+    final auth = AuthModel(store, signedIn: true, delay: _delay);
+    final api = ApiClient(
+      MockClient((_) async => http.Response('', 401)),
+      host: 'example.com',
+      store: store,
+      onUnauthorized: () => unawaited(auth.logout()),
+    );
+    await tester.pumpWidget(
+      WatchNextApp(
+        shows: FakeShowsRepository(),
+        watchlist: HttpWatchlistRepository(api), // loads at start → 401
+        auth: auth,
+        settings: SettingsModel(_prefs),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(store.token, isNull);
+    expect(auth.signedIn, isFalse);
   });
 
   // F6: the largest system font (2×) on a phone and on a tablet, through the
