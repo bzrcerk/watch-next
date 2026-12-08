@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:watch_next_f/features/settings/profile_photo.dart';
+import 'package:watch_next_f/features/auth/profile_photo.dart';
 
 // The plugins' method channels, answered here instead of by a device.
 const _permissions = MethodChannel('flutter.baseflow.com/permissions/methods');

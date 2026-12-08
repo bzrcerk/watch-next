@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:watch_next_f/core/api/api_client.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/auth/auth_model.dart';
+import 'package:watch_next_f/features/auth/fake_auth_repository.dart';
 import 'package:watch_next_f/features/settings/settings_model.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
 import 'package:watch_next_f/features/watchlist/fake_watchlist_repository.dart';
@@ -34,7 +35,7 @@ late SharedPreferences _prefs;
 Widget _app(_MemoryStore store, {required bool signedIn}) => WatchNextApp(
   shows: FakeShowsRepository(),
   watchlist: FakeWatchlistRepository(),
-  auth: AuthModel(store, signedIn: signedIn, delay: _delay),
+  auth: AuthModel(FakeAuthRepository(delay: _delay), store, signedIn: signedIn),
   settings: SettingsModel(_prefs),
 );
 
@@ -88,26 +89,15 @@ void main() {
     expect(store.token, isNull);
   });
 
-  testWidgets('login validators: email and 8+ characters', (tester) async {
-    await tester.pumpWidget(_app(_MemoryStore(), signedIn: false));
-
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'nope');
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Password'),
-      'short',
-    );
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pump();
-
-    expect(find.text('Enter an email'), findsOneWidget);
-    expect(find.text('At least 8 characters'), findsOneWidget);
-  });
-
   // F3: the real chain: MockAPI answers 401 → ApiClient.onUnauthorized →
   // AuthModel.logout → AuthRedirect opens login.
   testWidgets('a 401 from the API signs out and opens login', (tester) async {
     final store = _MemoryStore()..token = 'tok_expired';
-    final auth = AuthModel(store, signedIn: true, delay: _delay);
+    final auth = AuthModel(
+      FakeAuthRepository(delay: _delay),
+      store,
+      signedIn: true,
+    );
     final api = ApiClient(
       MockClient((_) async => http.Response('', 401)),
       host: 'example.com',

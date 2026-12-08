@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/env.dart';
 import '../../core/routes.dart';
 import '../auth/auth_model.dart';
-import 'profile_photo.dart';
+import '../auth/profile_photo.dart';
 import 'settings_model.dart';
 
 // The Settings tab (tab 2 of HomeScreen).

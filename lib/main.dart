@@ -13,6 +13,7 @@ import 'core/routes.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/auth/auth_redirect.dart';
+import 'features/auth/fake_auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/settings/about_screen.dart';
 import 'features/settings/settings_model.dart';
@@ -43,7 +44,8 @@ Future<void> main() async {
   final signedIn = await store.readToken() != null;
   // R20: settings are read before runApp, so the first frame has the theme.
   final settings = SettingsModel(await SharedPreferences.getInstance());
-  final auth = AuthModel(store, signedIn: signedIn);
+  // The login is fake in both modes (SPEC §8), behind AuthRepository.
+  final auth = AuthModel(FakeAuthRepository(), store, signedIn: signedIn);
   // F3: a 401 from either API signs out; AuthRedirect then opens login.
   void onUnauthorized() => unawaited(auth.logout());
 

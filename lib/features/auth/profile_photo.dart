@@ -8,6 +8,8 @@ import 'package:permission_handler/permission_handler.dart';
 
 // R31, R32: profile photo from the camera or the gallery, kept in Documents as
 // avatar.jpg so it survives a restart.
+// Part of the auth feature (the user's profile, owner Amina, F1: one owner
+// per feature); SettingsScreen (Nikita) only shows it.
 // Used by: SettingsScreen. onChanged hands the file name to
 // SettingsModel.setAvatar for shared_preferences.
 // Flow: tap → Camera / Gallery sheet → (camera) permission → pick → save.
