@@ -22,11 +22,21 @@ class ApiClient {
   // `this._host` in {} is a private named parameter (a recent Dart feature):
   // the caller writes `host:`, the field stays private. Private, so no
   // repository can reach the store and read the token (R9).
-  ApiClient(this._client, {required this._host, required this._store});
+  ApiClient(
+    this._client, {
+    required this._host,
+    required this._store,
+    this.onUnauthorized,
+  });
 
   final http.Client _client;
   final String _host; // e.g. api.tvmaze.com, from Env
   final SecureStore _store; // where the token is read from
+
+  // F3: called on a 401 before UnauthorizedException is thrown. main.dart
+  // passes AuthModel.logout: the token is deleted and the app opens /login.
+  // A function, not AuthModel itself, so core/api never imports a feature.
+  final Future<void> Function()? onUnauthorized;
 
   // `ok` is the set of statuses that count as success for this method (R8).
   Future<Object?> get(String path, {Map<String, String>? query}) {
@@ -83,6 +93,7 @@ class ApiClient {
     }
 
     // 5. The status is checked before the body is decoded.
+    if (response.statusCode == 401) await onUnauthorized?.call();
     _check(response, method, path, ok);
     return _decode(response, path);
   }

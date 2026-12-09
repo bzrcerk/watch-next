@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
@@ -37,6 +39,15 @@ class WatchlistModel extends ChangeNotifier {
   // R36: "a show cannot be added twice" (AddToWatchlistButton, create()).
   bool contains(int showId) => _items.any((e) => e.showId == showId);
 
+  // F5: the join of both resources: the user's entry for a TVMaze show, or
+  // null. Used by WatchProgressLine on ShowDetailScreen (Shows, Nikita).
+  WatchEntry? entryFor(int showId) {
+    for (final entry in _items) {
+      if (entry.showId == showId) return entry;
+    }
+    return null;
+  }
+
   Future<void> load() async {
     _loading = true;
     _error = null;
@@ -45,6 +56,8 @@ class WatchlistModel extends ChangeNotifier {
       _items = await _repository.getAll();
     } on ApiException catch (e) {
       _error = e;
+      // F10: the screen says "Something went wrong"; the log says which field.
+      if (kDebugMode && e is BadResponseException) log(e.detail, name: 'api');
     }
     _loading = false;
     notifyListeners();
@@ -78,6 +91,9 @@ class WatchlistModel extends ChangeNotifier {
       final updated = await _repository.update(entry);
       _items = [for (final e in _items) e.id == updated.id ? updated : e];
       return updated;
+    } on NotFoundException {
+      _removeLocally(entry.id);
+      rethrow;
     } finally {
       _setSaving(false);
     }
@@ -91,9 +107,18 @@ class WatchlistModel extends ChangeNotifier {
       await _repository.delete(id);
       _items = _items.where((e) => e.id != id).toList();
       return true;
+    } on NotFoundException {
+      _removeLocally(id);
+      rethrow;
     } finally {
       _setSaving(false);
     }
+  }
+
+  // F10: a 404 means the server no longer has it, so the list drops it too
+  // (the list shows the server's answer, R23). The screen still gets the error.
+  void _removeLocally(String id) {
+    _items = _items.where((e) => e.id != id).toList();
   }
 
   void _setSaving(bool value) {

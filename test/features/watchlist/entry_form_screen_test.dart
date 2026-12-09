@@ -11,12 +11,15 @@ const _delay = Duration(milliseconds: 100);
 // A host page that opens the form and keeps what it popped with.
 Future<WatchlistModel> _openForm(
   WidgetTester tester,
-  void Function(WatchEntry?) onResult,
-) async {
+  void Function(WatchEntry?) onResult, {
+  FakeWatchlistRepository? repository,
+}) async {
   // Tall enough that the whole form is built without scrolling.
   await tester.binding.setSurfaceSize(const Size(800, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  final model = WatchlistModel(FakeWatchlistRepository(delay: _delay));
+  final model = WatchlistModel(
+    repository ?? FakeWatchlistRepository(delay: _delay),
+  );
   final loading = model.load();
   await tester.pump(_delay);
   await loading;
@@ -25,17 +28,21 @@ Future<WatchlistModel> _openForm(
     ChangeNotifierProvider.value(
       value: model,
       child: MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => onResult(
-              await Navigator.push<WatchEntry>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => EntryFormScreen(entry: entry),
+        // Scaffold: a snackbar shown just before the form pops lands here,
+        // as it lands on WatchlistScreen in the app.
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => onResult(
+                await Navigator.push<WatchEntry>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => EntryFormScreen(entry: entry),
+                  ),
                 ),
               ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
@@ -105,5 +112,34 @@ void main() {
 
     expect(find.text('More than total episodes'), findsOneWidget);
     expect(find.text('At most 10'), findsOneWidget);
+  });
+
+  // F10: 404 on Save → "gone" message and the form goes back by itself.
+  testWidgets('Save on an entry deleted on the server goes back', (
+    tester,
+  ) async {
+    final repository = FakeWatchlistRepository(delay: _delay);
+    WatchEntry? result;
+    var popped = false;
+    await _openForm(tester, (r) {
+      result = r;
+      popped = true;
+    }, repository: repository);
+    final deleting = repository.delete('2'); // Severance, deleted elsewhere
+    await tester.pump(_delay);
+    await deleting;
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Episode'), '7');
+    await tester.tap(find.text('Save'));
+    await tester.pump(_delay);
+    await tester.pumpAndSettle();
+
+    expect(popped, isTrue);
+    expect(result, isNull);
+    expect(find.text('open'), findsOneWidget);
+    expect(
+      find.text('This is gone (deleted on the server). Go back.'),
+      findsOneWidget,
+    );
   });
 }

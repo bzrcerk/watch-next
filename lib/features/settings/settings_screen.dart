@@ -13,7 +13,7 @@ import 'settings_model.dart';
 // The Settings tab (tab 2 of HomeScreen).
 // Reads: SettingsModel. Contains: ProfilePhoto (Amina, R31).
 // Leads to: SettingsModel.setDark / setHideEnded / setAvatar, and
-// AuthModel.logout → Routes.login (sign out, R29), Routes.about (R41).
+// AuthModel.logout (sign out, R29; WatchNextApp then opens Routes.login), Routes.about (R41).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -82,12 +82,8 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  // R29: sign out deletes the token and leaves no way back.
-  Future<void> _signOut(BuildContext context) async {
-    await context.read<AuthModel>().logout();
-    if (!context.mounted) return;
-    unawaited(
-      Navigator.pushNamedAndRemoveUntil(context, Routes.login, (_) => false),
-    );
-  }
+  // R29: sign out deletes the token. WatchNextApp (main.dart) listens to
+  // AuthModel and opens /login with no way back, the same as after a 401.
+  Future<void> _signOut(BuildContext context) =>
+      context.read<AuthModel>().logout();
 }

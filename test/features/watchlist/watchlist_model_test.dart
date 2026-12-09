@@ -49,6 +49,15 @@ void main() {
     expect(model.loading, isFalse);
   });
 
+  // F5
+  test('entryFor joins a TVMaze show id to its WatchEntry', () async {
+    final model = WatchlistModel(FakeWatchlistRepository());
+    await model.load();
+
+    expect(model.entryFor(169)?.showName, 'Breaking Bad');
+    expect(model.entryFor(82), isNull);
+  });
+
   // Test 13
   test('contains: a show cannot be added twice', () async {
     final model = WatchlistModel(FakeWatchlistRepository());
@@ -84,4 +93,21 @@ void main() {
       expect(model.saving, isFalse);
     },
   );
+
+  // F10: 404 = deleted on the server → the error reaches the screen and the
+  // list drops the entry (it shows the server's answer).
+  test('update of an entry deleted on the server → 404, removed', () async {
+    final repository = FakeWatchlistRepository();
+    final model = WatchlistModel(repository);
+    await model.load();
+    final entry = model.items.first;
+    await repository.delete(entry.id); // someone else deleted it
+
+    await expectLater(
+      model.update(entry.copyWith(episode: 1)),
+      throwsA(isA<NotFoundException>()),
+    );
+    expect(model.items.where((e) => e.id == entry.id), isEmpty);
+    expect(model.saving, isFalse);
+  });
 }

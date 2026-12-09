@@ -85,4 +85,21 @@ void main() {
     );
     expect(await deleted.delete('/watchlist/1'), isNull);
   });
+
+  // F3: a 401 signs out first (main.dart passes AuthModel.logout), then throws.
+  test('401 → onUnauthorized is called, then UnauthorizedException', () async {
+    var signedOut = false;
+    final api = ApiClient(
+      MockClient((_) async => http.Response('', 401)),
+      host: 'example.com',
+      store: _FakeStore('tok_x'),
+      onUnauthorized: () async => signedOut = true,
+    );
+
+    await expectLater(
+      api.get('/watchlist'),
+      throwsA(isA<UnauthorizedException>()),
+    );
+    expect(signedOut, isTrue);
+  });
 }

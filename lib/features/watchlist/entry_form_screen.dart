@@ -353,6 +353,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(errorMessage(e))));
+      // F10: 404 = the entry is gone on the server; nothing left to edit.
+      if (e is NotFoundException) Navigator.pop(context);
     }
   }
 

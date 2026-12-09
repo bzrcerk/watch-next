@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/auth/auth_model.dart';
+import 'package:watch_next_f/features/episodes/fake_episodes_repository.dart';
 import 'package:watch_next_f/features/settings/settings_model.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
 import 'package:watch_next_f/features/watchlist/fake_watchlist_repository.dart';
@@ -27,6 +28,7 @@ late SharedPreferences _prefs;
 
 Widget _app(_MemoryStore store, {required bool signedIn}) => WatchNextApp(
   shows: FakeShowsRepository(),
+  episodes: FakeEpisodesRepository(),
   watchlist: FakeWatchlistRepository(),
   auth: AuthModel(store, signedIn: signedIn, delay: _delay),
   settings: SettingsModel(_prefs),
@@ -95,5 +97,31 @@ void main() {
 
     expect(find.text('Enter an email'), findsOneWidget);
     expect(find.text('At least 8 characters'), findsOneWidget);
+  });
+
+  // F3: a 401 calls AuthModel.logout from outside any screen (ApiClient's
+  // onUnauthorized); the app must still land on /login with no way back.
+  testWidgets('signed out from outside a screen (a 401) → login', (
+    tester,
+  ) async {
+    final store = _MemoryStore()..token = 'tok_x';
+    final auth = AuthModel(store, signedIn: true, delay: _delay);
+    await tester.pumpWidget(
+      WatchNextApp(
+        shows: FakeShowsRepository(),
+        episodes: FakeEpisodesRepository(),
+        watchlist: FakeWatchlistRepository(),
+        auth: auth,
+        settings: SettingsModel(_prefs),
+      ),
+    );
+    expect(find.text('Search for a series'), findsOneWidget);
+
+    await auth.logout();
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(store.token, isNull);
+    expect(find.byType(BackButton), findsNothing);
   });
 }

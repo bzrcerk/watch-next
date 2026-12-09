@@ -32,4 +32,47 @@ void main() {
     expect(find.text('In your watchlist'), findsOneWidget);
     expect(find.text('Add to watchlist'), findsNothing);
   });
+
+  // F5: the WatchEntry for this show (fake watchlist: Breaking Bad, 16 of 62).
+  testWidgets('a show in the watchlist shows its progress', (tester) async {
+    final model = WatchlistModel(FakeWatchlistRepository());
+    final show = await tester.runAsync(() async {
+      await model.load();
+      return FakeShowsRepository().getById(169);
+    });
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: model,
+        child: MaterialApp(home: ShowDetailScreen(show: show!)),
+      ),
+    );
+
+    expect(find.text('S5 · E16 · completed · 26%'), findsOneWidget);
+  });
+
+  // F6: poster above the text below 600 px, beside it from 600 px.
+  testWidgets('one column below 600 px, a row from 600 px', (tester) async {
+    final model = WatchlistModel(FakeWatchlistRepository());
+    final show = await tester.runAsync(() => FakeShowsRepository().getById(82));
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: model,
+        child: MaterialApp(home: ShowDetailScreen(show: show!)),
+      ),
+    );
+    final row = find.descendant(
+      of: find.byType(ShowDetailScreen),
+      matching: find.byWidgetPredicate(
+        (w) => w is Row && w.crossAxisAlignment == CrossAxisAlignment.start,
+      ),
+    );
+    expect(row, findsNothing);
+
+    tester.view.physicalSize = const Size(800, 800);
+    await tester.pump();
+    expect(row, findsOneWidget);
+  });
 }
