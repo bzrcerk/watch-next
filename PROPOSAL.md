@@ -4,7 +4,7 @@ One page, approved by the instructor in the week-12 / week-13 practice. Once app
 
 ## The user and the sentence
 
-TODO (Nikita + Amina): who uses it and what it does for them, in one sentence, in your own words.
+"A student who follows several TV series at once finds a show in the TVMaze catalogue and keeps track of the season and episode they stopped at, even offline."
 
 ## Features (F1)
 
@@ -46,8 +46,9 @@ See the owner table in `TEAM.md`. Demo: Nikita shows search, offline, detail, ep
 
 ## Risks
 
-TODO (Nikita + Amina): the two things most likely to go wrong and what you do then.
+1. **MockAPI is down, rate-limited or the free project is deleted** → the app runs end to end with `--dart-define=USE_FAKES=true` (F11), which is how it is demonstrated on the exam machine; the base URL is one value in `env/*.json`, so a new project or a local Mockoon takes one line.
+2. **No network in the exam room** → the fakes cover every screen; on the phone the shows search falls back to the file cache with the stale banner and the watchlist says "No connection" with a Retry (F9).
 
 ## Changes after approval
 
-(none yet)
+- 2026-12-08: the instructor allowed WatchNext (our Lab 2 app) to be the final project instead of a new app; the scope above extends it with the episodes feature, the auth gate, the composed show detail and the second release.
