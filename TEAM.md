@@ -5,7 +5,7 @@
 | Name | GitHub | Role |
 |---|---|---|
 | **Nikita** | [@bzrcerk](https://github.com/bzrcerk) | shows (catalogue), core/api, settings, release v1.0.0 |
-| **Amina** | [@llifwx](https://github.com/llifwx) | watchlist (collection), auth, storage, release v1.0.1 |
+| **Amina** | [@llifwx](https://github.com/llifwx) | watchlist (collection), auth, storage, release v1.1.0 |
 
 **App:** WatchNext, a TV-series tracker
 **Catalogue:** TVMaze (`https://api.tvmaze.com`), public, read-only, no key
@@ -30,7 +30,7 @@
 | Tests | `test/` mirrors `lib/`; each tests their own folders (SPEC §10) | Nikita + Amina | the other |
 | Layer check | `tool/check_layers.sh` | **Nikita** | Amina |
 | Release v1.0.0 | applicationId, signing, first build | **Nikita** | Amina |
-| Release v1.0.1 | icon, splash, permissions, version bump | **Amina** | Nikita |
+| Release v1.1.0 | icon, splash, permissions, version bump | **Amina** | Nikita |
 | Docs | `docs/packages.md` (Nikita), `docs/trace.md` (Amina), Postman (each their API) | Nikita + Amina | the other |
 
 ## 2. Contracts — agreed on day 1
@@ -59,8 +59,11 @@
 Paste the output of `git shortlog -sn` here on the day of the defence.
 
 ```
-TODO
+    75	Amina
+    47	Nikita
 ```
+
+122 commits: Amina 61 %, Nikita 39 % (both ≥ 35 %). `.mailmap` joins Nikita's three git identities into one name. Run `git shortlog -sn` again on the day of the defence and replace this block.
 
 ## 5. Decisions
 
