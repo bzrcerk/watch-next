@@ -1,6 +1,6 @@
 # WatchNext
 
-TODO (Amina + Nikita): two or three sentences in your own words on what the app is. Facts to build on: a TV-series tracker; search series in the public TVMaze catalogue, open one, add it to your watchlist and track status, season, episode, rating and dates; the watchlist lives on our own CRUD backend (MockAPI.io).
+WatchNext is a TV-series tracker for people who watch several shows at once and lose track of where they stopped. You search the public TVMaze catalogue, open a show with its episodes, and add it to your watchlist with a status, season, episode, rating and dates. The watchlist lives on our own CRUD backend (MockAPI.io), and the catalogue keeps working offline from the last search.
 
 ## Screenshots
 
@@ -78,7 +78,7 @@ $ bash tool/check_layers.sh
 | Name | GitHub | Area |
 |---|---|---|
 | **Nikita** | [@bzrcerk](https://github.com/bzrcerk) | shows (catalogue), episodes, core/api, settings, release v1.0.0 |
-| **Amina** | [@llifwx](https://github.com/llifwx) | watchlist (collection), auth, storage, env, release v1.0.1 |
+| **Amina** | [@llifwx](https://github.com/llifwx) | watchlist (collection), auth, storage, env, release v1.1.0 |
 
 Owners, contracts and workflow: [`TEAM.md`](TEAM.md). Plan: [`TASKS.md`](TASKS.md).
 
@@ -86,7 +86,18 @@ Owners, contracts and workflow: [`TEAM.md`](TEAM.md). Plan: [`TASKS.md`](TASKS.m
 
 Every decision with its owner and the alternative we rejected: [`docs/decisions.md`](docs/decisions.md) (F14).
 
-TODO (Amina + Nikita): 8–12 sentences in your own words, each ending with the owner's name (R45).
+State lives in `provider`: one `ChangeNotifier` per feature, read with `watch` / `select` in screens and `read` in callbacks — Amina.
+Every screen turns an `ApiException` into text through one exhaustive `errorMessage` in `core/api`, so a new subclass breaks the build until each screen handles it — Amina.
+`ApiClient` checks the status before decoding and maps every failure to a sealed `ApiException` subclass, so no screen sees raw `http` errors — Nikita.
+A 401 from either API calls `ApiClient.onUnauthorized`, which signs out and lets `AuthRedirect` open login — Amina.
+The last shows search is cached as a file in Documents and returned with `fromCache: true` when there is no connection, so the catalogue works offline with a stale banner — Nikita.
+Dark mode and "hide ended" live in `shared_preferences` and are read before `runApp`, so the first frame already has the right theme — Nikita.
+A deleted watchlist entry leaves the list only after the server confirms; on failure it stays and a SnackBar explains — Amina.
+`create` never sends an `id` because MockAPI generates it, and `create` / `update` return the server's entry so the form can `pop(savedEntry)` — Amina.
+The show detail joins the catalogue show with the user's watchlist entry in `WatchedShow`, a model with its own test — Amina.
+Lists switch to a grid from 600 px, and the width is divided by the system font scale so the largest font still gets a readable list — Amina.
+The profile photo is saved as `Documents/avatar.jpg`, so it survives a restart without storing image bytes in preferences — Amina.
+We stayed on Flutter 3.50.2 and raised AGP to 9.1.1 and `compileSdk` to 37 for `permission_handler` instead of downgrading packages — Amina.
 
 ## Pre-release checklist
 
@@ -94,4 +105,4 @@ TODO (Amina + Nikita): paste the fourteen-box checklist from the lecture and tic
 
 ## Releases
 
-TODO: links to the GitHub Releases **v1.0.0** (Nikita) and **v1.0.1** (Amina), and the real-phone test results (R43, R44).
+TODO: links to the GitHub Releases **v1.0.0** (Nikita) and **v1.1.0** (Amina), and the real-phone test results (R43, R44).
