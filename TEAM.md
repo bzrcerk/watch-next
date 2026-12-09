@@ -59,11 +59,11 @@
 Paste the output of `git shortlog -sn` here on the day of the defence.
 
 ```
-    75	Amina
-    47	Nikita
+    81	Amina
+    51	Nikita
 ```
 
-122 commits: Amina 61 %, Nikita 39 % (both ≥ 35 %). `.mailmap` joins Nikita's three git identities into one name. Run `git shortlog -sn` again on the day of the defence and replace this block.
+132 commits: Amina 61 %, Nikita 39 % (both ≥ 35 %). `.mailmap` joins Nikita's three git identities into one name. Run `git shortlog -sn` again on the day of the defence and replace this block.
 
 ## 5. Decisions
 

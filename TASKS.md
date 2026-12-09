@@ -78,7 +78,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [x] `env.dart` (`SHOWS_HOST`, `WATCHLIST_HOST`, `ENV`, `USE_FAKES`), `env/local.json`, `env/prod.json` — **Amina**, done early in phase 1 (#11) — R41
 - [x] About screen: version (build), mode, env, hosts, licences, TVMaze credit — R41
 - [x] Developer host field only behind `kDebugMode` — R41
-- [ ] `docs/packages.md`: one verdict per package (from pub.dev) — R33
+- [x] `docs/packages.md`: one verdict per package (from pub.dev) — R33
 
 **Amina**
 - [x] Profile photo: `image_picker` + `permission_handler`, all statuses, own dialog → `openAppSettings()`, Cancel handled, survives a restart — R31, R32
@@ -109,7 +109,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 
 ## Phase 6 — Defence prep (last 2–3 days)
 
-- [ ] `git shortlog -sn` → `TEAM.md`; both ≥ 35 % — R3
+- [x] `git shortlog -sn` → `TEAM.md`; both ≥ 35 % — R3
 - [ ] Each person explains the partner's whole area to them (the defence asks about both)
 - [ ] Each person does every pool task from **SPEC §11** in their own area on a throw-away branch: offline, `USE_FAKES=true`, no AI, 10-minute timer
 - [ ] Pool 14 + 15 together: one of you plants a defect (`catch (e) {}`, `as double` on an int, `read` in `build`, a missing `mounted`, a Future in `build`, Temporary for user data), the other finds it from the symptom and writes the red test first
@@ -132,7 +132,7 @@ The final brief (`Final_Project_Brief.docx`) keeps R1–R45 and adds F1–F18. C
 - [x] Tests: `episode_test` (4), `episodes_model_test` (3), `http_episodes_repository_test` (3), `episodes_screen_test` (3, incl. error + Retry) — R35, F12
 - [ ] Postman screenshot of `GET /shows/169/episodes` in `docs/`; check the fields against `Episode.fromJson` — **Nikita**
 - [x] SPEC §7 / §9 / §10, `docs/map.md`, `PROPOSAL.md`: add the Episodes feature and the eighth screen — **Nikita**
-- [ ] PR `feature/episodes`, reviewed by Amina — R2
+- [x] PR `feature/episodes`, reviewed by Amina — R2
 
 **Code**
 - [x] 401 → login. `ApiClient.onUnauthorized` = `AuthModel.logout`; `WatchNextApp` listens to `AuthModel` and opens `/login`. Tests in `api_client_test` and `main_test` — **Amina** (written with Claude, she reviews) · F3, F10
@@ -144,12 +144,12 @@ The final brief (`Final_Project_Brief.docx`) keeps R1–R45 and adds F1–F18. C
 
 **Docs and repo**
 - [ ] `PROPOSAL.md` (skeleton with the facts is written; you write the sentence and the risks, then get it approved): user + sentence, features + owners, seven screens + states, data, storage + device, split, two risks — **both** · F1, F2
-- [ ] `docs/decisions.md` (table header exists; the decisions are yours): 10–15 one-line decisions, owner + rejected alternative — **both** · F14
+- [x] `docs/decisions.md` (table header exists; the decisions are yours): 10–15 one-line decisions, owner + rejected alternative — **both** · F14
 - [ ] Postman screenshots of TVMaze in `docs/` (none yet) — **Nikita**
 - [x] `CHANGELOG.md`: v1.0.0 (date at the release) + Unreleased (v1.1.0); a v1.0.1 entry goes in at the bump — **Amina** · R4, F15
 - [ ] `docs/screenshot_about_release.png`, from the release APK on the phone — **Nikita** · F17
 - [ ] README: one-sentence pitch, **four** screenshots (now 0 of 2, TODO), build line, link to `docs/decisions.md`, 2-minute screen recording — **Nikita** · F18
-- [ ] Full MockAPI base URL in `TEAM.md` — **Amina** · F8
+- [x] Full MockAPI base URL in `TEAM.md` — **Amina** · F8
 
 **Release**
 - [x] The release build itself works: `--release --split-per-abi --obfuscate --split-debug-info` with `env/prod.json`, built on 2026-12-08 (arm64 APK 18.6 MB). Still signed with the **debug** key and `com.example.watch_next_f`: the keystore and applicationId tasks in phase 5 are still open — **Nikita**
