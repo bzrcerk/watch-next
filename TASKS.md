@@ -94,7 +94,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 **Nikita** (v1.0.0)
 - [x] `applicationId = kz.aminik.watchnext` (was `kz.<name>.watchnext`); sdk / version from `flutter.*` — R39
 - [x] `.gitignore` first, then the keystore (outside the repo) + `key.properties`; release signed; `keytool -printcert` → `docs/` — R40
-- [ ] Build `--release --split-per-abi --obfuscate --split-debug-info`; archive the symbols; GitHub Release **v1.0.0** with the arm64 APK — R43, R44
+- [x] Build `--release --split-per-abi --obfuscate --split-debug-info`; archive the symbols; GitHub Release **v1.0.0** with the arm64 APK — R43, R44
 - [x] `CHANGELOG.md` entry v1.0.0 — R4
 
 **Amina** (v1.0.1)
