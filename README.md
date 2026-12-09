@@ -52,22 +52,22 @@ flutter build apk --release --split-per-abi --obfuscate   --split-debug-info=bui
 
 ## Tests
 
-69 tests, all offline (`MockClient`, fakes, mocked platform channels).
+83 tests, all offline (`MockClient`, fakes, mocked platform channels).
 
 ```
 $ flutter test
-00:19 +69: All tests passed!
+00:06 +83: All tests passed!
 ```
 
 ## Code quality (R37)
 
 ```
 $ flutter analyze
-Analyzing watch-next...
-No issues found! (ran in 4.0s)
+Analyzing watch_next_f...
+No issues found! (ran in 1.7s)
 
 $ dart format --output=none --set-exit-if-changed .
-Formatted 66 files (0 changed) in 0.41 seconds.
+Formatted 76 files (0 changed) in 0.18 seconds.
 
 $ bash tool/check_layers.sh
 (no output, exit 0)
@@ -77,7 +77,7 @@ $ bash tool/check_layers.sh
 
 | Name | GitHub | Area |
 |---|---|---|
-| **Nikita** | [@bzrcerk](https://github.com/bzrcerk) | shows (catalogue), core/api, settings, release v1.0.0 |
+| **Nikita** | [@bzrcerk](https://github.com/bzrcerk) | shows (catalogue), episodes, core/api, settings, release v1.0.0 |
 | **Amina** | [@llifwx](https://github.com/llifwx) | watchlist (collection), auth, storage, env, release v1.0.1 |
 
 Owners, contracts and workflow: [`TEAM.md`](TEAM.md). Plan: [`TASKS.md`](TASKS.md).

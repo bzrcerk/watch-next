@@ -8,6 +8,8 @@ All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachange
 - Shows: search TVMaze as you type (400 ms debounce), a grid from 600 px, the show detail with network, schedule and the official site, an offline cache with a stale banner.
 - Watchlist on MockAPI: list with four states, add from a show, edit in a form with validators and date pickers, delete after a confirm; a grid from 600 px.
 - "Your progress" on the show detail, joining the catalogue show with the watchlist entry.
+- Episodes: every episode of a show from TVMaze (`/shows/episodes`), four states, pull to refresh.
+- Show detail: poster beside the text from 600 px.
 - Fake login with the token in secure storage; a 401 from either API signs out and opens login.
 - Settings (dark mode, hide ended shows), About (version, mode, environment, hosts), a profile photo from the camera or the gallery.
 - Offline mode with `--dart-define=USE_FAKES=true`.

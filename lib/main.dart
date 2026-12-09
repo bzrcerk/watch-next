@@ -15,6 +15,11 @@ import 'features/auth/auth_model.dart';
 import 'features/auth/auth_redirect.dart';
 import 'features/auth/fake_auth_repository.dart';
 import 'features/auth/login_screen.dart';
+import 'features/episodes/episodes_model.dart';
+import 'features/episodes/episodes_repository.dart';
+import 'features/episodes/episodes_screen.dart';
+import 'features/episodes/fake_episodes_repository.dart';
+import 'features/episodes/http_episodes_repository.dart';
 import 'features/settings/about_screen.dart';
 import 'features/settings/settings_model.dart';
 import 'features/shows/fake_shows_repository.dart';
@@ -51,20 +56,22 @@ Future<void> main() async {
 
   // 2. Repositories: fakes, or the real APIs.
   final ShowsRepository shows;
+  final EpisodesRepository episodes;
   final WatchlistRepository watchlist;
   if (Env.useFakes) {
     shows = FakeShowsRepository();
+    episodes = FakeEpisodesRepository();
     watchlist = FakeWatchlistRepository();
   } else {
-    shows = HttpShowsRepository(
-      ApiClient(
-        http.Client(),
-        host: Env.showsHost,
-        store: store,
-        onUnauthorized: onUnauthorized,
-      ),
-      const ShowsCache(),
+    // Shows and episodes both come from TVMaze: one client for that host.
+    final tvmaze = ApiClient(
+      http.Client(),
+      host: Env.showsHost,
+      store: store,
+      onUnauthorized: onUnauthorized,
     );
+    shows = HttpShowsRepository(tvmaze, const ShowsCache());
+    episodes = HttpEpisodesRepository(tvmaze);
     // R41: the developer host from Settings counts only in a debug build.
     final watchlistHost = kDebugMode
         ? settings.devHost ?? Env.watchlistHost
@@ -83,6 +90,7 @@ Future<void> main() async {
   runApp(
     WatchNextApp(
       shows: shows,
+      episodes: episodes,
       watchlist: watchlist,
       auth: auth,
       settings: settings,
@@ -99,12 +107,14 @@ class WatchNextApp extends StatelessWidget {
   const WatchNextApp({
     super.key,
     required this.shows,
+    required this.episodes,
     required this.watchlist,
     required this.auth,
     required this.settings,
   });
 
   final ShowsRepository shows;
+  final EpisodesRepository episodes;
   final WatchlistRepository watchlist;
   final AuthModel auth;
   final SettingsModel settings;
@@ -158,6 +168,15 @@ class WatchNextApp extends StatelessWidget {
       Routes.showDetail: (context) {
         final show = ModalRoute.settingsOf(context)?.arguments as Show;
         return ShowDetailScreen(show: show);
+      },
+      // A new EpisodesModel per opened screen: provider disposes it when the
+      // screen is left (R12).
+      Routes.episodes: (context) {
+        final show = ModalRoute.settingsOf(context)?.arguments as Show;
+        return ChangeNotifierProvider(
+          create: (_) => EpisodesModel(episodes, showId: show.id)..load(),
+          child: EpisodesScreen(showName: show.name),
+        );
       },
       Routes.about: (_) => const AboutScreen(),
       Routes.entryForm: (context) {

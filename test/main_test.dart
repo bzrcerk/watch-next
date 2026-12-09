@@ -9,6 +9,7 @@ import 'package:watch_next_f/core/api/api_client.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/auth/auth_model.dart';
 import 'package:watch_next_f/features/auth/fake_auth_repository.dart';
+import 'package:watch_next_f/features/episodes/fake_episodes_repository.dart';
 import 'package:watch_next_f/features/settings/settings_model.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
 import 'package:watch_next_f/features/watchlist/fake_watchlist_repository.dart';
@@ -34,6 +35,7 @@ late SharedPreferences _prefs;
 
 Widget _app(_MemoryStore store, {required bool signedIn}) => WatchNextApp(
   shows: FakeShowsRepository(),
+  episodes: FakeEpisodesRepository(),
   watchlist: FakeWatchlistRepository(),
   auth: AuthModel(FakeAuthRepository(delay: _delay), store, signedIn: signedIn),
   settings: SettingsModel(_prefs),
@@ -117,6 +119,7 @@ void main() {
     await tester.pumpWidget(
       WatchNextApp(
         shows: FakeShowsRepository(),
+        episodes: FakeEpisodesRepository(),
         watchlist: HttpWatchlistRepository(api), // loads at start → 401
         auth: auth,
         settings: SettingsModel(_prefs),
