@@ -4,6 +4,10 @@ All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09
+
+Week 15 milestone. Release APK signed with the team key, application id `kz.aminik.watchnext`.
+
 ### Added
 - Shows: search TVMaze as you type (400 ms debounce), a grid from 600 px, the show detail with network, schedule and the official site, an offline cache with a stale banner.
 - Watchlist on MockAPI: list with four states, add from a show, edit in a form with validators and date pickers, delete after a confirm; a grid from 600 px.
@@ -22,6 +26,5 @@ All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachange
 At each release: rename [Unreleased] to the version and the date, bump
 `version:` in pubspec.yaml, and start a new empty [Unreleased].
 
-## [1.0.0] - YYYY-MM-DD   (week 15 milestone, Nikita)
 ## [1.1.0] - YYYY-MM-DD   (exam session, full scope)
 -->

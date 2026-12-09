@@ -1,0 +1,26 @@
+$ keytool -printcert -file watchnext.cer   # exported from the release keystore (kept outside the repo)
+Owner: CN=WatchNext
+Issuer: CN=WatchNext
+Serial number: a4e4ec997d37655f
+Valid from: Wed Dec 09 17:58:19 QYZT 2026 until: Sun Apr 26 17:58:19 QYZT 2054
+Certificate fingerprints:
+	 SHA1: 69:7F:0C:8B:96:ED:56:4A:7E:84:4F:6B:F2:7B:BB:C3:7A:EC:C7:06
+	 SHA256: 0C:21:46:A4:F1:1C:2C:D1:B1:F4:EB:C9:8F:F9:40:3C:B0:81:A7:07:D6:EA:83:4E:D5:42:C4:9D:9F:91:BA:21
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+Version: 3
+
+Extensions: 
+
+#1: ObjectId: 2.5.29.14 Criticality=false
+SubjectKeyIdentifier [
+KeyIdentifier [
+0000: 43 2C 15 F3 D5 A2 47 FC   8B 12 6E 30 4B B6 5B 15  C,....G...n0K.[.
+0010: A7 E3 14 76                                        ...v
+]
+]
+
+
+$ apksigner verify --print-certs app-arm64-v8a-release.apk   # v1.0.0, kz.aminik.watchnext
+Signer #1 certificate DN: CN=WatchNext
+Signer #1 certificate SHA-256 digest: 0c2146a4f11c2cd1b1f4ebc98ff9403cb081a707d6ea834ed542c49d9f91ba21
