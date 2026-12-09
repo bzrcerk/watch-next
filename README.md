@@ -40,22 +40,22 @@ Login is fake: any email with `@` and a password of 8+ characters.
 
 ## Tests
 
-53 tests, all offline (`MockClient`, fakes, mocked platform channels).
+73 tests, all offline (`MockClient`, fakes, mocked platform channels).
 
 ```
 $ flutter test
-00:12 +53: All tests passed!
+00:04 +73: All tests passed!
 ```
 
 ## Code quality (R37)
 
 ```
 $ flutter analyze
-Analyzing watch-next...
-No issues found! (ran in 9.9s)
+Analyzing watch_next_f...
+No issues found! (ran in 1.9s)
 
 $ dart format --output=none --set-exit-if-changed .
-Formatted 43 files (0 changed) in 0.34 seconds.
+Formatted 68 files (0 changed) in 0.20 seconds.
 
 $ bash tool/check_layers.sh
 (no output, exit 0)
@@ -65,7 +65,7 @@ $ bash tool/check_layers.sh
 
 | Name | GitHub | Area |
 |---|---|---|
-| **Nikita** | [@bzrcerk](https://github.com/bzrcerk) | shows (catalogue), core/api, settings, release v1.0.0 |
+| **Nikita** | [@bzrcerk](https://github.com/bzrcerk) | shows (catalogue), episodes, core/api, settings, release v1.0.0 |
 | **Amina** | [@llifwx](https://github.com/llifwx) | watchlist (collection), auth, storage, env, release v1.0.1 |
 
 Owners, contracts and workflow: [`TEAM.md`](TEAM.md). Plan: [`TASKS.md`](TASKS.md).

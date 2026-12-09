@@ -1,4 +1,4 @@
-# TASKS.md — WatchNext (Lab 2)
+# TASKS.md — WatchNext (Lab 2 + Final project)
 
 Who builds what, in which order. Names, endpoints and models are in `SPEC.md`; owners are in `TEAM.md`.
 Tick a box only when its PR is **merged** (after the partner's review, R2). Each line ends with its requirement numbers.
@@ -114,6 +114,48 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [ ] Each person does every pool task from **SPEC §11** in their own area on a throw-away branch: offline, `USE_FAKES=true`, no AI, 10-minute timer
 - [ ] Pool 14 + 15 together: one of you plants a defect (`catch (e) {}`, `as double` on an int, `read` in `build`, a missing `mounted`, a Future in `build`, Temporary for user data), the other finds it from the symptom and writes the red test first
 - [ ] Pool 16 together: bump the patch, build with `env/prod.json`, show the new version in About on the phone
+
+---
+
+## Phase 7 — Final project: what is missing in the code now
+
+The final brief (`Final_Project_Brief.docx`) keeps R1–R45 and adds F1–F18. Checked against the code on 2026-12-08: only the gaps are listed. Already done and not repeated here: 4 states and Retry on both lists, debounced search through the API, offline cache + banner, grid at 600 px on Shows, empty watchlist with "Go to Shows", auth gate + its widget test, sign-out, 73 tests, no `!` in `lib/`, About with version / mode / env / host.
+
+**Deadlines:** week 12 `PROPOSAL.md` approved · week 15 milestone **v1.0.0** · exam session **v1.1.0+**.
+
+**Third feature: Episodes (`lib/features/episodes/`, owner Nikita) · F1**
+- [x] `Episode` with `fromJson` / `toJson` / `copyWith`; `code` ("S01E05", "S01 Special"), `plainSummary`, `infoLine`; empty `airdate` → `null` — R13–R16
+- [x] `EpisodesRepository` interface + `FakeEpisodesRepository(fail:, delay:)` + `HttpEpisodesRepository` (`GET /shows/{id}/episodes`, bad JSON → `BadResponseException('episodes: …')`) — R7, R15
+- [x] `EpisodesModel` (one per opened screen, created in the route, `load()` in `create`) — R12, R17
+- [x] `EpisodesScreen` (`/shows/episodes`): four states through the shared views, `RefreshIndicator`; "Episodes" button on the show detail — R21
+- [x] `main.dart`: fake / real repository, one TVMaze `ApiClient` shared with the shows — R19
+- [x] Tests: `episode_test` (4), `episodes_model_test` (3), `http_episodes_repository_test` (3), `episodes_screen_test` (3, incl. error + Retry) — R35, F12
+- [ ] Postman screenshot of `GET /shows/169/episodes` in `docs/`; check the fields against `Episode.fromJson` — **Nikita**
+- [x] SPEC §7 / §9 / §10, `docs/map.md`, `PROPOSAL.md`: add the Episodes feature and the eighth screen — **Nikita**
+- [ ] PR `feature/episodes`, reviewed by Amina — R2
+
+**Code**
+- [x] 401 → login. `ApiClient.onUnauthorized` = `AuthModel.logout`; `WatchNextApp` listens to `AuthModel` and opens `/login`. Tests in `api_client_test` and `main_test` — **Amina** (written with Claude, she reviews) · F3, F10
+- [x] 404 → "gone, go back". New text in `errorMessage`; `WatchlistModel` drops the entry; the form pops. Tests in `watchlist_model_test` and `entry_form_screen_test` — **Amina** (written with Claude, she reviews) · F10
+- [x] Bad response → `log()` with the field. Done in `ShowsModel`, `EpisodesModel`, `WatchlistModel` (debug only) — **Nikita** · F10
+- [x] Second screen that changes layout at 600 px. Show detail: poster beside the text from 600 px, with a test — **Nikita** · F6
+- [x] Join of both resources in a model, with a test. `WatchlistModel.entryFor(showId)` + `WatchProgressLine` on the detail, tests in both features. `entryFor` is in Amina's file: she reviews it, and it goes into `TEAM.md` §2 as a contract — **Nikita** · F5
+- [x] Check every screen at the largest system font and fix overflows (checked at 200 % on a 360 dp phone in a throw-away widget test: no overflow) — **both** · F6
+
+**Docs and repo**
+- [ ] `PROPOSAL.md` (skeleton with the facts is written; you write the sentence and the risks, then get it approved): user + sentence, features + owners, seven screens + states, data, storage + device, split, two risks — **both** · F1, F2
+- [ ] `docs/decisions.md` (table header exists; the decisions are yours): 10–15 one-line decisions, owner + rejected alternative — **both** · F14
+- [ ] Postman screenshots of TVMaze in `docs/` (none yet) — **Nikita**
+- [x] `CHANGELOG.md`: v1.0.0 (date at the release) + Unreleased (v1.1.0); a v1.0.1 entry goes in at the bump — **Amina** · R4, F15
+- [ ] `docs/screenshot_about_release.png`, from the release APK on the phone — **Nikita** · F17
+- [ ] README: one-sentence pitch, **four** screenshots (now 0 of 2, TODO), build line, link to `docs/decisions.md`, 2-minute screen recording — **Nikita** · F18
+- [ ] Full MockAPI base URL in `TEAM.md` — **Amina** · F8
+
+**Release**
+- [x] The release build itself works: `--release --split-per-abi --obfuscate --split-debug-info` with `env/prod.json`, built on 2026-12-08 (arm64 APK 18.6 MB). Still signed with the **debug** key and `com.example.watch_next_f`: the keystore and applicationId tasks in phase 5 are still open — **Nikita**
+- [ ] GitHub Release **v1.1.0** (version bumped, arm64 APK, symbols archived), fourteen boxes ticked for it — **both** · F15, F16
+
+**Not to build in `main`:** final pool 3, 4, 6, 7, 8, 9 (derived value + select, filter/sort, empty state by reason, cache age, Duplicate/Share, survive leaving the screen); they are defence tasks.
 
 ---
 

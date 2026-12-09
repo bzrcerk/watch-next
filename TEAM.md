@@ -21,6 +21,7 @@
 | Shared views | `lib/core/widgets/` | **Nikita** | Amina |
 | Environment | `lib/core/env.dart`, `env/` | **Amina** | Nikita |
 | **Shows (catalogue)** | `lib/features/shows/` | **Nikita** | Amina |
+| **Episodes** | `lib/features/episodes/` | **Nikita** | Amina |
 | Settings + About | `lib/features/settings/` (except the photo) | **Nikita** | Amina |
 | Secure storage | `lib/core/storage/` | **Amina** | Nikita |
 | Routes + composition root | `lib/core/routes.dart`, `lib/main.dart` | **Amina** | Nikita |
@@ -41,6 +42,7 @@
 | `ApiClient.get / post / put / delete` + the `ApiException` subclasses | Nikita | Amina (`HttpWatchlistRepository`, the watchlist screen's switch) |
 | `LoadingView`, `ErrorView`, `EmptyView`, `StaleBanner` | Nikita | Amina (watchlist screen) |
 | `WatchlistModel.create(WatchEntry)` and `contains(int showId)` | Amina | Nikita ("Add to watchlist" on the show detail) |
+| `WatchlistModel.entryFor(int showId) → WatchEntry?` (F5, proposed by Nikita, to be reviewed) | Amina | Nikita (`WatchProgressLine` on the show detail) |
 | How a `Show` becomes a new `WatchEntry` (`showId`, `showName`, `posterUrl`, status `planned`, `startedAt` = today) | Amina | Nikita |
 | Route names in `routes.dart` | Amina | Nikita |
 | `SettingsModel.dark` (theme in `main.dart`) | Nikita | Amina |
