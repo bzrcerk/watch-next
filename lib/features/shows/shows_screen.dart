@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/breakpoints.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/api/error_message.dart';
 import '../../core/routes.dart';
@@ -17,9 +18,6 @@ import 'widgets/show_tile.dart';
 
 // R22: typing waits this long before it asks TVMaze (429 above ~20 calls/10 s).
 const kSearchDebounce = Duration(milliseconds: 400);
-
-// R27: from this width on, the list becomes a grid (tablet, landscape).
-const kGridBreakpoint = 600.0;
 
 // The Shows tab (tab 0 of HomeScreen).
 // Reads: ShowsModel (the search), SettingsModel ("Hide ended shows").
@@ -151,7 +149,7 @@ class _ShowsScreenState extends State<ShowsScreen> {
   Widget _results(List<Show> shows) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < kGridBreakpoint) {
+        if (!useGrid(context, constraints.maxWidth)) {
           return _list(shows);
         }
         return _grid(shows);
@@ -169,9 +167,11 @@ class _ShowsScreenState extends State<ShowsScreen> {
   Widget _grid(List<Show> shows) {
     return GridView.builder(
       padding: const EdgeInsets.all(8),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 360,
-        mainAxisExtent: 80,
+        // F6: the card grows with the system font; a fixed 80 cuts the
+        // second line off at 2×.
+        mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
       ),
       itemCount: shows.length,
       itemBuilder: (context, i) => Card(child: _tile(shows[i])),

@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
@@ -39,11 +37,10 @@ class WatchlistModel extends ChangeNotifier {
   // R36: "a show cannot be added twice" (AddToWatchlistButton, create()).
   bool contains(int showId) => _items.any((e) => e.showId == showId);
 
-  // F5: the join of both resources: the user's entry for a TVMaze show, or
-  // null. Used by WatchProgressLine on ShowDetailScreen (Shows, Nikita).
+  // F5: the entry for one catalogue show, or null (used by WatchedShow).
   WatchEntry? entryFor(int showId) {
-    for (final entry in _items) {
-      if (entry.showId == showId) return entry;
+    for (final e in _items) {
+      if (e.showId == showId) return e;
     }
     return null;
   }
@@ -56,8 +53,6 @@ class WatchlistModel extends ChangeNotifier {
       _items = await _repository.getAll();
     } on ApiException catch (e) {
       _error = e;
-      // F10: the screen says "Something went wrong"; the log says which field.
-      if (kDebugMode && e is BadResponseException) log(e.detail, name: 'api');
     }
     _loading = false;
     notifyListeners();
@@ -92,33 +87,31 @@ class WatchlistModel extends ChangeNotifier {
       _items = [for (final e in _items) e.id == updated.id ? updated : e];
       return updated;
     } on NotFoundException {
-      _removeLocally(entry.id);
+      // F10: deleted elsewhere (another phone). Drop it here too, then let
+      // the form say "gone" and go back.
+      _items = _items.where((e) => e.id != entry.id).toList();
       rethrow;
     } finally {
       _setSaving(false);
     }
   }
 
-  // True when the server deleted it, false when nothing was sent.
+  // True when the entry is gone from the server, false when nothing was
+  // sent. A 404 counts as gone: someone deleted it already (F10).
   Future<bool> delete(String id) async {
     if (_saving) return false;
     _setSaving(true);
     try {
-      await _repository.delete(id);
+      try {
+        await _repository.delete(id);
+      } on NotFoundException {
+        // Already deleted on the server: the result the user wanted.
+      }
       _items = _items.where((e) => e.id != id).toList();
       return true;
-    } on NotFoundException {
-      _removeLocally(id);
-      rethrow;
     } finally {
       _setSaving(false);
     }
-  }
-
-  // F10: a 404 means the server no longer has it, so the list drops it too
-  // (the list shows the server's answer, R23). The screen still gets the error.
-  void _removeLocally(String id) {
-    _items = _items.where((e) => e.id != id).toList();
   }
 
   void _setSaving(bool value) {

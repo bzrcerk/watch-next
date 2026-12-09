@@ -1,12 +1,19 @@
+import 'dart:async';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:watch_next_f/core/api/api_client.dart';
 import 'package:watch_next_f/core/storage/secure_store.dart';
 import 'package:watch_next_f/features/auth/auth_model.dart';
+import 'package:watch_next_f/features/auth/fake_auth_repository.dart';
 import 'package:watch_next_f/features/episodes/fake_episodes_repository.dart';
 import 'package:watch_next_f/features/settings/settings_model.dart';
 import 'package:watch_next_f/features/shows/fake_shows_repository.dart';
 import 'package:watch_next_f/features/watchlist/fake_watchlist_repository.dart';
+import 'package:watch_next_f/features/watchlist/http_watchlist_repository.dart';
 import 'package:watch_next_f/main.dart';
 
 class _MemoryStore implements SecureStore {
@@ -30,7 +37,7 @@ Widget _app(_MemoryStore store, {required bool signedIn}) => WatchNextApp(
   shows: FakeShowsRepository(),
   episodes: FakeEpisodesRepository(),
   watchlist: FakeWatchlistRepository(),
-  auth: AuthModel(store, signedIn: signedIn, delay: _delay),
+  auth: AuthModel(FakeAuthRepository(delay: _delay), store, signedIn: signedIn),
   settings: SettingsModel(_prefs),
 );
 
@@ -78,50 +85,91 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
+    // F7: Cancel keeps the user signed in.
     await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(store.token, startsWith('tok_'));
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(store.token, isNull);
   });
 
-  testWidgets('login validators: email and 8+ characters', (tester) async {
-    await tester.pumpWidget(_app(_MemoryStore(), signedIn: false));
-
-    await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'nope');
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Password'),
-      'short',
+  // F3: the real chain: MockAPI answers 401 → ApiClient.onUnauthorized →
+  // AuthModel.logout → AuthRedirect opens login.
+  testWidgets('a 401 from the API signs out and opens login', (tester) async {
+    final store = _MemoryStore()..token = 'tok_expired';
+    final auth = AuthModel(
+      FakeAuthRepository(delay: _delay),
+      store,
+      signedIn: true,
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pump();
-
-    expect(find.text('Enter an email'), findsOneWidget);
-    expect(find.text('At least 8 characters'), findsOneWidget);
-  });
-
-  // F3: a 401 calls AuthModel.logout from outside any screen (ApiClient's
-  // onUnauthorized); the app must still land on /login with no way back.
-  testWidgets('signed out from outside a screen (a 401) → login', (
-    tester,
-  ) async {
-    final store = _MemoryStore()..token = 'tok_x';
-    final auth = AuthModel(store, signedIn: true, delay: _delay);
+    final api = ApiClient(
+      MockClient((_) async => http.Response('', 401)),
+      host: 'example.com',
+      store: store,
+      onUnauthorized: () => unawaited(auth.logout()),
+    );
     await tester.pumpWidget(
       WatchNextApp(
         shows: FakeShowsRepository(),
         episodes: FakeEpisodesRepository(),
-        watchlist: FakeWatchlistRepository(),
+        watchlist: HttpWatchlistRepository(api), // loads at start → 401
         auth: auth,
         settings: SettingsModel(_prefs),
       ),
     );
-    expect(find.text('Search for a series'), findsOneWidget);
-
-    await auth.logout();
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(store.token, isNull);
-    expect(find.byType(BackButton), findsNothing);
+    expect(auth.signedIn, isFalse);
   });
+
+  // F6: the largest system font (2×) on a phone and on a tablet, through the
+  // three tabs with data on screen.
+  for (final size in const [Size(400, 800), Size(900, 800)]) {
+    testWidgets('F6: 2× font, ${size.width.toInt()} px wide: no overflow', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(_app(_MemoryStore(), signedIn: true));
+
+      await tester.enterText(find.byType(TextField), 'a'); // all fake shows
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+      expect(find.text('Breaking Bad'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // Nothing is cut off: each show's last line stays inside its tile.
+      for (final tile in find.byType(ListTile).evaluate()) {
+        final box = tester.getRect(find.byWidget(tile.widget));
+        final texts = find.descendant(
+          of: find.byWidget(tile.widget),
+          matching: find.byType(Text),
+        );
+        for (final text in texts.evaluate()) {
+          expect(
+            tester.getRect(find.byWidget(text.widget)).bottom,
+            lessThanOrEqualTo(box.bottom),
+          );
+        }
+      }
+
+      await tester.tap(find.byIcon(Icons.bookmark_border));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

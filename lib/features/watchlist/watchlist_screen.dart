@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/error_message.dart';
+import '../../core/breakpoints.dart';
 import '../../core/routes.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
@@ -59,19 +60,46 @@ class WatchlistScreen extends StatelessWidget {
     }
 
     // 4. Data, sorted by name, with pull to refresh.
-    final entries = model.sorted;
     return RefreshIndicator(
       onRefresh: model.load,
-      child: ListView.builder(
-        itemCount: entries.length,
-        itemBuilder: (context, i) => _tile(context, entries[i]),
-      ),
+      child: _results(model.sorted),
+    );
+  }
+
+  // F6: LayoutBuilder gives the width the list really has; from
+  // kGridBreakpoint on, the entries become a grid of cards.
+  Widget _results(List<WatchEntry> entries) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!useGrid(context, constraints.maxWidth)) {
+          return ListView.builder(
+            itemCount: entries.length,
+            itemBuilder: (context, i) => _tile(context, entries[i]),
+          );
+        }
+        return GridView.builder(
+          padding: const EdgeInsets.all(8),
+          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 360,
+            // F6: the card grows with the system font; a fixed 80 cuts the
+            // second line off at 2×.
+            mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
+          ),
+          itemCount: entries.length,
+          itemBuilder: (context, i) =>
+              Card(child: _tile(context, entries[i], oneLine: true)),
+        );
+      },
     );
   }
 
   // One entry. Swipe left = delete; the row leaves only when the server
   // confirmed the delete (confirmDismiss waits for _delete).
-  Widget _tile(BuildContext context, WatchEntry entry) {
+  // oneLine: in a grid cell the height is fixed, so the texts get one line
+  // and "…" instead of wrapping out of the card (F6).
+  Widget _tile(BuildContext context, WatchEntry entry, {bool oneLine = false}) {
+    final maxLines = oneLine ? 1 : null;
+    final overflow = oneLine ? TextOverflow.ellipsis : null;
     return Dismissible(
       key: ValueKey(entry.id),
       direction: DismissDirection.endToStart,
@@ -79,9 +107,11 @@ class WatchlistScreen extends StatelessWidget {
       confirmDismiss: (_) => _delete(context, entry),
       child: ListTile(
         onTap: () => _edit(context, entry),
-        title: Text(entry.showName),
+        title: Text(entry.showName, maxLines: maxLines, overflow: overflow),
         subtitle: Text(
           'S${entry.season} · E${entry.episode} · ${entry.status.name}',
+          maxLines: maxLines,
+          overflow: overflow,
         ),
         // The same confirm + delete as the swipe; a second tap while the
         // request is in flight sends nothing (WatchlistModel, R26).

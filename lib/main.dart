@@ -12,12 +12,14 @@ import 'core/home_screen.dart';
 import 'core/routes.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
+import 'features/auth/auth_redirect.dart';
+import 'features/auth/fake_auth_repository.dart';
+import 'features/auth/login_screen.dart';
 import 'features/episodes/episodes_model.dart';
 import 'features/episodes/episodes_repository.dart';
 import 'features/episodes/episodes_screen.dart';
 import 'features/episodes/fake_episodes_repository.dart';
 import 'features/episodes/http_episodes_repository.dart';
-import 'features/auth/login_screen.dart';
 import 'features/settings/about_screen.dart';
 import 'features/settings/settings_model.dart';
 import 'features/shows/fake_shows_repository.dart';
@@ -47,7 +49,10 @@ Future<void> main() async {
   final signedIn = await store.readToken() != null;
   // R20: settings are read before runApp, so the first frame has the theme.
   final settings = SettingsModel(await SharedPreferences.getInstance());
-  final auth = AuthModel(store, signedIn: signedIn);
+  // The login is fake in both modes (SPEC §8), behind AuthRepository.
+  final auth = AuthModel(FakeAuthRepository(), store, signedIn: signedIn);
+  // F3: a 401 from either API signs out; AuthRedirect then opens login.
+  void onUnauthorized() => unawaited(auth.logout());
 
   // 2. Repositories: fakes, or the real APIs.
   final ShowsRepository shows;
@@ -59,12 +64,11 @@ Future<void> main() async {
     watchlist = FakeWatchlistRepository();
   } else {
     // Shows and episodes both come from TVMaze: one client for that host.
-    // F3: a 401 from either host signs the user out (→ /login).
     final tvmaze = ApiClient(
       http.Client(),
       host: Env.showsHost,
       store: store,
-      onUnauthorized: auth.logout,
+      onUnauthorized: onUnauthorized,
     );
     shows = HttpShowsRepository(tvmaze, const ShowsCache());
     episodes = HttpEpisodesRepository(tvmaze);
@@ -77,7 +81,7 @@ Future<void> main() async {
         http.Client(),
         host: watchlistHost,
         store: store,
-        onUnauthorized: auth.logout,
+        onUnauthorized: onUnauthorized,
       ),
     );
   }
@@ -94,11 +98,12 @@ Future<void> main() async {
   );
 }
 
+// One navigator for the app; AuthRedirect uses it to open login (F3).
+final _navigatorKey = GlobalKey<NavigatorState>();
+
 // Puts the models above every screen (provider) and builds MaterialApp.
 // The tests build it too, with fakes (test/main_test.dart).
-// Stateful only for the auth listener: signed out (Settings or a 401) →
-// /login with no way back (R29, F3).
-class WatchNextApp extends StatefulWidget {
+class WatchNextApp extends StatelessWidget {
   const WatchNextApp({
     super.key,
     required this.shows,
@@ -115,49 +120,18 @@ class WatchNextApp extends StatefulWidget {
   final SettingsModel settings;
 
   @override
-  State<WatchNextApp> createState() => _WatchNextAppState();
-}
-
-class _WatchNextAppState extends State<WatchNextApp> {
-  // The listener has no BuildContext under MaterialApp, so it navigates
-  // through this key.
-  final _navigator = GlobalKey<NavigatorState>();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.auth.addListener(_onAuthChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.auth.removeListener(_onAuthChanged);
-    super.dispose();
-  }
-
-  void _onAuthChanged() {
-    if (widget.auth.signedIn) return;
-    unawaited(
-      _navigator.currentState?.pushNamedAndRemoveUntil(
-        Routes.login,
-        (_) => false,
-      ),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     return MultiProvider(
       // One ChangeNotifier per feature (R17); every screen below can
       // watch / read / select them.
       providers: [
-        ChangeNotifierProvider.value(value: widget.auth),
-        ChangeNotifierProvider.value(value: widget.settings),
-        ChangeNotifierProvider(create: (_) => ShowsModel(widget.shows)),
+        ChangeNotifierProvider.value(value: auth),
+        ChangeNotifierProvider.value(value: settings),
+        ChangeNotifierProvider(create: (_) => ShowsModel(shows)),
         // Loaded at start: the show detail needs `contains` before the
         // Watchlist tab is ever opened.
         ChangeNotifierProvider(
-          create: (_) => WatchlistModel(widget.watchlist)..load(),
+          create: (_) => WatchlistModel(watchlist)..load(),
         ),
       ],
       // Builder: a context below the providers, so the theme can watch
@@ -165,17 +139,20 @@ class _WatchNextAppState extends State<WatchNextApp> {
       child: Builder(
         builder: (context) {
           final dark = context.watch<SettingsModel>().dark;
-          return MaterialApp(
-            navigatorKey: _navigator,
-            title: 'WatchNext',
-            theme: ThemeData(colorSchemeSeed: Colors.indigo),
-            darkTheme: ThemeData(
-              colorSchemeSeed: Colors.indigo,
-              brightness: Brightness.dark,
+          return AuthRedirect(
+            navigatorKey: _navigatorKey,
+            child: MaterialApp(
+              navigatorKey: _navigatorKey,
+              title: 'WatchNext',
+              theme: ThemeData(colorSchemeSeed: Colors.indigo),
+              darkTheme: ThemeData(
+                colorSchemeSeed: Colors.indigo,
+                brightness: Brightness.dark,
+              ),
+              themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+              initialRoute: auth.signedIn ? Routes.shows : Routes.login,
+              routes: _routes(),
             ),
-            themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-            initialRoute: widget.auth.signedIn ? Routes.shows : Routes.login,
-            routes: _routes(),
           );
         },
       ),
@@ -197,8 +174,7 @@ class _WatchNextAppState extends State<WatchNextApp> {
       Routes.episodes: (context) {
         final show = ModalRoute.settingsOf(context)?.arguments as Show;
         return ChangeNotifierProvider(
-          create: (_) =>
-              EpisodesModel(widget.episodes, showId: show.id)..load(),
+          create: (_) => EpisodesModel(episodes, showId: show.id)..load(),
           child: EpisodesScreen(showName: show.name),
         );
       },

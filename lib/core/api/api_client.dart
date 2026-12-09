@@ -33,10 +33,10 @@ class ApiClient {
   final String _host; // e.g. api.tvmaze.com, from Env
   final SecureStore _store; // where the token is read from
 
-  // F3: called on a 401 before UnauthorizedException is thrown. main.dart
-  // passes AuthModel.logout: the token is deleted and the app opens /login.
-  // A function, not AuthModel itself, so core/api never imports a feature.
-  final Future<void> Function()? onUnauthorized;
+  // F3: called on every 401, before UnauthorizedException is thrown.
+  // main.dart passes AuthModel.logout, so a dead token sends the user to
+  // login (AuthRedirect) wherever the request came from.
+  final VoidCallback? onUnauthorized;
 
   // `ok` is the set of statuses that count as success for this method (R8).
   Future<Object?> get(String path, {Map<String, String>? query}) {
@@ -93,7 +93,6 @@ class ApiClient {
     }
 
     // 5. The status is checked before the body is decoded.
-    if (response.statusCode == 401) await onUnauthorized?.call();
     _check(response, method, path, ok);
     return _decode(response, path);
   }
@@ -108,7 +107,10 @@ class ApiClient {
   void _check(http.Response response, String method, String path, Set<int> ok) {
     final status = response.statusCode;
     if (ok.contains(status)) return;
-    if (status == 401) throw const UnauthorizedException();
+    if (status == 401) {
+      onUnauthorized?.call();
+      throw const UnauthorizedException();
+    }
     if (status == 404) throw const NotFoundException();
     if (status >= 400 && status < 500) throw ClientException(status);
     if (status >= 500) throw ServerException(status);

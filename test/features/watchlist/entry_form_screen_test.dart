@@ -28,8 +28,8 @@ Future<WatchlistModel> _openForm(
     ChangeNotifierProvider.value(
       value: model,
       child: MaterialApp(
-        // Scaffold: a snackbar shown just before the form pops lands here,
-        // as it lands on WatchlistScreen in the app.
+        // A Scaffold, like the Watchlist under the form: a SnackBar shown
+        // as the form pops needs one to appear on.
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -114,32 +114,30 @@ void main() {
     expect(find.text('At most 10'), findsOneWidget);
   });
 
-  // F10: 404 on Save → "gone" message and the form goes back by itself.
-  testWidgets('Save on an entry deleted on the server goes back', (
+  // F10: the entry was deleted on another phone while the form was open.
+  testWidgets('404 on save: "gone", back to the list, entry dropped', (
     tester,
   ) async {
     final repository = FakeWatchlistRepository(delay: _delay);
     WatchEntry? result;
     var popped = false;
-    await _openForm(tester, (r) {
+    final model = await _openForm(tester, (r) {
       result = r;
       popped = true;
     }, repository: repository);
-    final deleting = repository.delete('2'); // Severance, deleted elsewhere
+    final id = model.items.firstWhere((e) => e.showName == 'Severance').id;
+
+    final deleting = repository.delete(id); // "another phone"
     await tester.pump(_delay);
     await deleting;
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Episode'), '7');
     await tester.tap(find.text('Save'));
     await tester.pump(_delay);
     await tester.pumpAndSettle();
 
     expect(popped, isTrue);
-    expect(result, isNull);
-    expect(find.text('open'), findsOneWidget);
-    expect(
-      find.text('This is gone (deleted on the server). Go back.'),
-      findsOneWidget,
-    );
+    expect(result, isNull); // nothing was saved
+    expect(find.text('This entry is gone: it was deleted'), findsOneWidget);
+    expect(model.items.any((e) => e.id == id), isFalse);
   });
 }

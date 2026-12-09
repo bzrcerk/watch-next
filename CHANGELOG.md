@@ -1,25 +1,27 @@
 # Changelog
 
-All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each released version matches a GitHub Release with the arm64 APK (R4, F15).
+All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow `version:` in `pubspec.yaml` (F15).
 
-## [Unreleased] — planned as v1.1.0 (final project)
+## [Unreleased]
 
 ### Added
+- Shows: search TVMaze as you type (400 ms debounce), a grid from 600 px, the show detail with network, schedule and the official site, an offline cache with a stale banner.
+- Watchlist on MockAPI: list with four states, add from a show, edit in a form with validators and date pickers, delete after a confirm; a grid from 600 px.
+- "Your progress" on the show detail, joining the catalogue show with the watchlist entry.
 - Episodes: every episode of a show from TVMaze (`/shows/episodes`), four states, pull to refresh.
-- Show detail: the user's watchlist progress for that show (season, episode, status, %).
 - Show detail: poster beside the text from 600 px.
+- Fake login with the token in secure storage; a 401 from either API signs out and opens login.
+- Settings (dark mode, hide ended shows), About (version, mode, environment, hosts), a profile photo from the camera or the gallery.
+- Offline mode with `--dart-define=USE_FAKES=true`.
+- Own icon, Android 12 splash and the name "WatchNext".
 
-### Changed
-- A 401 from any request signs the user out and opens the login screen.
-- A 404 says the item is gone; the entry form goes back and the watchlist drops the entry.
-- A bad server response is logged in debug with the field that failed.
-- Sign out: the app (not the Settings screen) opens the login screen.
+### Fixed
+- Grid cards no longer cut their text with the largest system font.
 
-## [1.0.0] — TODO: date of the GitHub Release
+<!--
+At each release: rename [Unreleased] to the version and the date, bump
+`version:` in pubspec.yaml, and start a new empty [Unreleased].
 
-### Added
-- Shows: debounced search through TVMaze, grid from 600 px, detail with nested network and country, offline cache with a stale banner.
-- Watchlist on MockAPI: create, edit, delete with confirmation; entry form with validators, date pickers and a discard dialog.
-- Fake login with the token in secure storage; settings (dark mode, hide ended shows) read before start; profile photo from camera or gallery.
-- About: version, build mode, environment and hosts; TVMaze credit.
-- `--dart-define=USE_FAKES=true` runs the whole app with no network.
+## [1.0.0] - YYYY-MM-DD   (week 15 milestone, Nikita)
+## [1.1.0] - YYYY-MM-DD   (exam session, full scope)
+-->

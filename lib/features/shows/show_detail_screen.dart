@@ -3,17 +3,18 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/breakpoints.dart';
 import '../../core/routes.dart';
 import 'show.dart';
-import 'shows_screen.dart';
 import 'widgets/add_to_watchlist_button.dart';
-import 'widgets/watch_progress_line.dart';
+import 'widgets/watch_progress_card.dart';
 
 // Route: Routes.showDetail (registered in main.dart).
 // Opened from: ShowsScreen, tap on a ShowTile; the Show is the route argument.
 // No request is made here: everything comes from that Show.
 // Leads to: EpisodesScreen (Routes.episodes), the official site / TVMaze page
-// (launchUrl, R27) and WatchlistModel.create (AddToWatchlistButton).
+// (launchUrl, R27), WatchlistModel.create (AddToWatchlistButton) and
+// EntryFormScreen (WatchProgressCard, when the show is already in the watchlist).
 class ShowDetailScreen extends StatelessWidget {
   const ShowDetailScreen({super.key, required this.show});
 
@@ -75,7 +76,8 @@ class ShowDetailScreen extends StatelessWidget {
       if (rating != null) Text('Rating $rating'),
       const SizedBox(height: 16),
       AddToWatchlistButton(show: show),
-      WatchProgressLine(showId: show.id),
+      // F5: the user's own entry for this show, joined in WatchedShow.
+      WatchProgressCard(show: show),
       TextButton.icon(
         onPressed: () => unawaited(
           Navigator.pushNamed(context, Routes.episodes, arguments: show),

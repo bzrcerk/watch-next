@@ -4,11 +4,14 @@ TODO (Amina + Nikita): two or three sentences in your own words on what the app 
 
 ## Screenshots
 
-TODO (Amina + Nikita): two screenshots from a real phone, saved in `docs/` and linked here.
+TODO (Amina + Nikita): four screenshots from a real phone, saved in `docs/` and linked here (F18), and a two-minute screen recording of the main flow, in `docs/` or linked.
 
 <!--
 ![Shows](docs/screenshot_shows.png)
+![Show detail](docs/screenshot_show_detail.png)
 ![Watchlist](docs/screenshot_watchlist.png)
+![Entry form](docs/screenshot_entry_form.png)
+Recording: docs/main_flow.mp4 (or a link)
 -->
 
 ## Run
@@ -30,21 +33,30 @@ flutter run --dart-define-from-file=env/prod.json
 
 Login is fake: any email with `@` and a password of 8+ characters.
 
+## Build
+
+A signed release needs `android/key.properties` and the keystore (both outside git). Symbols are archived per version (F16):
+
+```sh
+flutter build apk --release --split-per-abi --obfuscate   --split-debug-info=build/symbols/<version>   --dart-define-from-file=env/prod.json
+# → build/app/outputs/flutter-apk/app-arm64-v8a-release.apk (goes to the GitHub Release)
+```
+
 ## Architecture
 
-1. `main.dart` is the only composition root: it reads `Env` and the stored token before `runApp`, then picks fake or HTTP repositories.
+1. `main.dart` is the only composition root: it reads `Env` and the stored token before `runApp`, then picks fake or HTTP repositories; `AuthRedirect` sends any sign-out (including a 401) to login.
 2. `core/api`: one `ApiClient` (`Uri.https`, 10 s timeout, Bearer token, status checked before decoding) and a sealed `ApiException`.
-3. `features/<name>`: model with `fromJson` / `toJson`, a repository interface with a fake and an HTTP implementation, and one `ChangeNotifier` per feature.
+3. `features/<name>` (shows, watchlist, auth, settings), one owner each: model with `fromJson` / `toJson`, a repository interface with a fake (plus an HTTP implementation for the two APIs), one `ChangeNotifier`, screens and tests.
 4. Screens read state through `provider` and switch exhaustively on `ApiException` via `errorMessage`; the shared views live in `core/widgets`.
 5. `tool/check_layers.sh` keeps `package:http` out of screens and Material out of models and repositories.
 
 ## Tests
 
-73 tests, all offline (`MockClient`, fakes, mocked platform channels).
+83 tests, all offline (`MockClient`, fakes, mocked platform channels).
 
 ```
 $ flutter test
-00:04 +73: All tests passed!
+00:06 +83: All tests passed!
 ```
 
 ## Code quality (R37)
@@ -52,10 +64,10 @@ $ flutter test
 ```
 $ flutter analyze
 Analyzing watch_next_f...
-No issues found! (ran in 1.9s)
+No issues found! (ran in 1.7s)
 
 $ dart format --output=none --set-exit-if-changed .
-Formatted 68 files (0 changed) in 0.20 seconds.
+Formatted 76 files (0 changed) in 0.18 seconds.
 
 $ bash tool/check_layers.sh
 (no output, exit 0)
@@ -72,7 +84,9 @@ Owners, contracts and workflow: [`TEAM.md`](TEAM.md). Plan: [`TASKS.md`](TASKS.m
 
 ## Decisions
 
-TODO (Amina + Nikita): 8–12 sentences in your own words, each ending with the owner's name (R45). `TEAM.md` §5 lists the decisions made so far, with the PR for each.
+Every decision with its owner and the alternative we rejected: [`docs/decisions.md`](docs/decisions.md) (F14).
+
+TODO (Amina + Nikita): 8–12 sentences in your own words, each ending with the owner's name (R45).
 
 ## Pre-release checklist
 

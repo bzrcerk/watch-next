@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
@@ -61,8 +59,6 @@ class ShowsModel extends ChangeNotifier {
     } on ApiException catch (e) {
       if (_isOutdated(query)) return;
       _error = e;
-      // F10: the screen says "Something went wrong"; the log says which field.
-      if (kDebugMode && e is BadResponseException) log(e.detail, name: 'api');
     }
     _loading = false;
     notifyListeners();

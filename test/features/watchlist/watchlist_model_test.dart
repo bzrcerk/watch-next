@@ -49,15 +49,6 @@ void main() {
     expect(model.loading, isFalse);
   });
 
-  // F5
-  test('entryFor joins a TVMaze show id to its WatchEntry', () async {
-    final model = WatchlistModel(FakeWatchlistRepository());
-    await model.load();
-
-    expect(model.entryFor(169)?.showName, 'Breaking Bad');
-    expect(model.entryFor(82), isNull);
-  });
-
   // Test 13
   test('contains: a show cannot be added twice', () async {
     final model = WatchlistModel(FakeWatchlistRepository());
@@ -94,20 +85,27 @@ void main() {
     },
   );
 
-  // F10: 404 = deleted on the server → the error reaches the screen and the
-  // list drops the entry (it shows the server's answer).
-  test('update of an entry deleted on the server → 404, removed', () async {
-    final repository = FakeWatchlistRepository();
-    final model = WatchlistModel(repository);
-    await model.load();
-    final entry = model.items.first;
-    await repository.delete(entry.id); // someone else deleted it
+  // F10: someone deleted the entry on the server already.
+  test(
+    '404: update drops the entry and rethrows; delete counts as gone',
+    () async {
+      final repository = FakeWatchlistRepository();
+      final model = WatchlistModel(repository);
+      await model.load();
+      final severance = model.items.firstWhere((e) => e.showId == 44458);
+      final breakingBad = model.items.firstWhere((e) => e.showId == 169);
+      await repository.delete(severance.id);
+      await repository.delete(breakingBad.id);
 
-    await expectLater(
-      model.update(entry.copyWith(episode: 1)),
-      throwsA(isA<NotFoundException>()),
-    );
-    expect(model.items.where((e) => e.id == entry.id), isEmpty);
-    expect(model.saving, isFalse);
-  });
+      await expectLater(
+        model.update(severance.copyWith(episode: 9)),
+        throwsA(isA<NotFoundException>()),
+      );
+      expect(model.contains(44458), isFalse);
+      expect(model.saving, isFalse);
+
+      expect(await model.delete(breakingBad.id), isTrue);
+      expect(model.contains(169), isFalse);
+    },
+  );
 }

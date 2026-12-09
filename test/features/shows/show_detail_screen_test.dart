@@ -33,21 +33,42 @@ void main() {
     expect(find.text('Add to watchlist'), findsNothing);
   });
 
-  // F5: the WatchEntry for this show (fake watchlist: Breaking Bad, 16 of 62).
-  testWidgets('a show in the watchlist shows its progress', (tester) async {
+  // F5: the screen composes the catalogue show with the user's own entry.
+  testWidgets('a show in the watchlist shows "Your progress" from both sides', (
+    tester,
+  ) async {
     final model = WatchlistModel(FakeWatchlistRepository());
-    final show = await tester.runAsync(() async {
+    final (inList, notInList) = await tester.runAsync(() async {
       await model.load();
-      return FakeShowsRepository().getById(169);
-    });
+      final shows = FakeShowsRepository();
+      return (await shows.getById(169), await shows.getById(82));
+    }) as (dynamic, dynamic);
+
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
         value: model,
-        child: MaterialApp(home: ShowDetailScreen(show: show!)),
+        child: MaterialApp(home: ShowDetailScreen(show: inList)),
       ),
     );
+    // Breaking Bad: S5 E16 of 62 episodes, completed, and the show has ended.
+    expect(
+      find.text('Your progress: S5 · E16 · completed · 26 %'),
+      findsOneWidget,
+    );
 
-    expect(find.text('S5 · E16 · completed · 26%'), findsOneWidget);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: model,
+        child: MaterialApp(home: ShowDetailScreen(show: notInList)),
+      ),
+    );
+    expect(find.textContaining('Your progress'), findsNothing);
+
+    // Added as "planned" while the catalogue says it has ended.
+    await tester.tap(find.text('Add to watchlist'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Your progress: S1 · E0 · planned'), findsOne);
+    expect(find.text('Ended: every episode is out'), findsOneWidget);
   });
 
   // F6: poster above the text below 600 px, beside it from 600 px.

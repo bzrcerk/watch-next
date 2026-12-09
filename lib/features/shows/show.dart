@@ -1,6 +1,7 @@
 import 'network.dart';
 import 'schedule.dart';
 import 'show_image.dart';
+import '../../core/api/json_field.dart';
 
 // R13: one TV series from TVMaze. Nested: ShowImage, Network → Country,
 // Schedule, each with its own fromJson.
@@ -26,25 +27,40 @@ class Show {
   // Casts that fail throw TypeError; the repository turns that into
   // BadResponseException('shows.<field>: …') (R15). No `!` here (R14).
   factory Show.fromJson(Map<String, dynamic> json) {
-    final premiered = json['premiered'] as String?;
-    final ended = json['ended'] as String?;
-    final rating = json['rating'] as Map<String, dynamic>?;
-    final image = json['image'] as Map<String, dynamic>?;
-    final network = json['network'] as Map<String, dynamic>?;
+    // readField: a failure names its field, nested ones with a path (F10),
+    // e.g. "network.country.code".
     return Show(
-      id: (json['id'] as num).toInt(),
-      name: json['name'] as String,
-      genres: [for (final genre in json['genres'] as List) genre as String],
-      status: json['status'] as String?,
-      premiered: premiered == null ? null : DateTime.parse(premiered),
-      ended: ended == null ? null : DateTime.parse(ended),
-      rating: (rating?['average'] as num?)?.toDouble(),
-      image: image == null ? null : ShowImage.fromJson(image),
-      network: network == null ? null : Network.fromJson(network),
-      schedule: Schedule.fromJson(json['schedule'] as Map<String, dynamic>),
-      officialSite: json['officialSite'] as String?,
-      url: json['url'] as String,
-      summary: json['summary'] as String?,
+      id: readField(json, 'id', (v) => (v as num).toInt()),
+      name: readField(json, 'name', (v) => v as String),
+      genres: readField(
+        json,
+        'genres',
+        (v) => [for (final genre in v as List) genre as String],
+      ),
+      status: readField(json, 'status', (v) => v as String?),
+      premiered: readField(json, 'premiered', _date),
+      ended: readField(json, 'ended', _date),
+      rating: readField(json, 'rating', (v) {
+        if (v == null) return null;
+        final rating = v as Map<String, dynamic>;
+        return readField(rating, 'average', (a) => (a as num?)?.toDouble());
+      }),
+      image: readField(json, 'image', (v) {
+        if (v == null) return null;
+        return ShowImage.fromJson(v as Map<String, dynamic>);
+      }),
+      network: readField(json, 'network', (v) {
+        if (v == null) return null;
+        return Network.fromJson(v as Map<String, dynamic>);
+      }),
+      schedule: readField(
+        json,
+        'schedule',
+        (v) => Schedule.fromJson(v as Map<String, dynamic>),
+      ),
+      officialSite: readField(json, 'officialSite', (v) => v as String?),
+      url: readField(json, 'url', (v) => v as String),
+      summary: readField(json, 'summary', (v) => v as String?),
     );
   }
 
@@ -142,3 +158,7 @@ class Show {
     summary: summary ?? this.summary,
   );
 }
+
+// "2008-01-20" → DateTime; null stays null (premiered / ended).
+DateTime? _date(Object? value) =>
+    value == null ? null : DateTime.parse(value as String);

@@ -1,15 +1,18 @@
 import 'country.dart';
+import '../../core/api/json_field.dart';
 
 class Network {
   const Network({required this.id, required this.name, this.country});
 
   factory Network.fromJson(Map<String, dynamic> json) {
-    final country = json['country'] as Map<String, dynamic>?;
     return Network(
-      id: (json['id'] as num).toInt(),
-      name: json['name'] as String,
+      id: readField(json, 'id', (v) => (v as num).toInt()),
+      name: readField(json, 'name', (v) => v as String),
       // Nested twice: Show → Network → Country, each with its own fromJson.
-      country: country == null ? null : Country.fromJson(country),
+      country: readField(json, 'country', (v) {
+        if (v == null) return null;
+        return Country.fromJson(v as Map<String, dynamic>);
+      }),
     );
   }
 
