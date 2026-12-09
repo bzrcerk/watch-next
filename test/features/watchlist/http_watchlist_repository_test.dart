@@ -93,7 +93,17 @@ void main() {
       ),
     );
 
-    expect(repo.getAll(), throwsA(isA<BadResponseException>()));
+    // F10: the detail (and the log) names the field: an unknown status.
+    expect(
+      repo.getAll(),
+      throwsA(
+        isA<BadResponseException>().having(
+          (e) => e.detail,
+          'detail',
+          startsWith('watchlist.status:'),
+        ),
+      ),
+    );
   });
 
   test('404 on getById → NotFoundException', () {

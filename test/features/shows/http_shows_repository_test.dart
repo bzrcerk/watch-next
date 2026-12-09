@@ -102,7 +102,8 @@ void main() {
     expect(repo.search('breaking'), throwsA(isA<NoConnectionException>()));
   });
 
-  test('a wrong type → BadResponseException naming shows', () {
+  // F10: the detail (and the log) names the field that was wrong.
+  test('a wrong type → BadResponseException naming shows.id', () {
     final repo = _repo((_) async => http.Response(jsonEncode(_show('x')), 200));
 
     expect(
@@ -111,7 +112,34 @@ void main() {
         isA<BadResponseException>().having(
           (e) => e.detail,
           'detail',
-          startsWith('shows:'),
+          startsWith('shows.id:'),
+        ),
+      ),
+    );
+  });
+
+  test('a wrong nested field names its whole path', () {
+    final repo = _repo(
+      (_) async => http.Response(
+        jsonEncode({
+          ..._show(169),
+          'network': {
+            'id': 20,
+            'name': 'AMC',
+            'country': {'name': 'United States', 'code': 1},
+          },
+        }),
+        200,
+      ),
+    );
+
+    expect(
+      repo.getById(169),
+      throwsA(
+        isA<BadResponseException>().having(
+          (e) => e.detail,
+          'detail',
+          startsWith('shows.network.country.code:'),
         ),
       ),
     );

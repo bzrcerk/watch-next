@@ -21,12 +21,11 @@
 | Shared views | `lib/core/widgets/` | **Nikita** | Amina |
 | Environment | `lib/core/env.dart`, `env/` | **Amina** | Nikita |
 | **Shows (catalogue)** | `lib/features/shows/` | **Nikita** | Amina |
-| Settings + About | `lib/features/settings/` (except the photo) | **Nikita** | Amina |
+| Settings + About | `lib/features/settings/` | **Nikita** | Amina |
 | Secure storage | `lib/core/storage/` | **Amina** | Nikita |
 | Routes + composition root | `lib/core/routes.dart`, `lib/main.dart` | **Amina** | Nikita |
 | **Watchlist (collection)** | `lib/features/watchlist/` (incl. the entry form) | **Amina** | Nikita |
-| Auth | `lib/features/auth/` | **Amina** | Nikita |
-| Profile photo | `lib/features/settings/profile_photo.dart` | **Amina** | Nikita |
+| Auth + profile | `lib/features/auth/` (login, AuthRedirect, profile photo) | **Amina** | Nikita |
 | Tests | `test/` mirrors `lib/`; each tests their own folders (SPEC §10) | Nikita + Amina | the other |
 | Layer check | `tool/check_layers.sh` | **Nikita** | Amina |
 | Release v1.0.0 | applicationId, signing, first build | **Nikita** | Amina |
