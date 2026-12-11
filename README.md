@@ -105,4 +105,6 @@ TODO (Amina + Nikita): paste the fourteen-box checklist from the lecture and tic
 
 ## Releases
 
-TODO: links to the GitHub Releases **v1.0.0** (Nikita) and **v1.1.0** (Amina), and the real-phone test results (R43, R44).
+- [v1.0.0](https://github.com/bzrcerk/watch-next/releases/tag/v1.0.0): first signed release, arm64 APK and symbols (Nikita).
+
+TODO: links to **v1.0.1** and **v1.1.0** (Amina), and the real-phone test results (R43, R44).

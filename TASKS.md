@@ -9,7 +9,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 
 ## Phase 0 — Set-up (day 1, together, ~2 h)
 
-- [ ] Create the GitHub repo (one per pair); both are collaborators; protect `main` (no direct pushes) — **Nikita** · R2
+- [x] Create the GitHub repo (one per pair); both are collaborators; protect `main` (no direct pushes) — **Nikita** · R2
 - [x] `flutter create watch_next`; add `flutter_lints`, `unawaited_futures`, `avoid_print` to `analysis_options.yaml` — **Nikita** · R37
 - [x] Create the MockAPI project and the `watchlist` resource with the `WatchEntry` fields; put the base URL into `TEAM.md` — **Amina** · R8
 - [x] Postman: TVMaze search + detail + a 404 → `docs/` — **Nikita**
@@ -100,7 +100,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 **Amina** (v1.0.1)
 - [x] Own icon (adaptive) + splash (Android 12) + display name "WatchNext" — R42
 - [ ] Bump to `1.0.1+2`; build; GitHub Release **v1.0.1** — R39, R43, R44
-- [ ] `CHANGELOG.md` entry v1.0.1 — R4
+- [x] `CHANGELOG.md` entry v1.0.1 — R4
 
 **Both**
 - [ ] Install the APK from the file on a real phone over mobile data; check login, search, offline, add, edit, delete, photo, About — R43
