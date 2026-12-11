@@ -12,9 +12,9 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [ ] Create the GitHub repo (one per pair); both are collaborators; protect `main` (no direct pushes) — **Nikita** · R2
 - [x] `flutter create watch_next`; add `flutter_lints`, `unawaited_futures`, `avoid_print` to `analysis_options.yaml` — **Nikita** · R37
 - [x] Create the MockAPI project and the `watchlist` resource with the `WatchEntry` fields; put the base URL into `TEAM.md` — **Amina** · R8
-- [ ] Postman: TVMaze search + detail + a 404 → `docs/` — **Nikita**
+- [x] Postman: TVMaze search + detail + a 404 → `docs/` — **Nikita**
 - [x] Postman: MockAPI list / create (201) / update / delete → `docs/` — **Amina**
-- [ ] Fill `TEAM.md` (names, emails, split, workflow) and commit it — **both** · R1
+- [x] Fill `TEAM.md` (names, emails, split, workflow) and commit it — **both** · R1
 - [x] Agree on the contracts in `TEAM.md` §3 and merge the empty signatures — **both**
 
 ## Phase 1 — Foundations + fakes (days 2–4)
@@ -130,7 +130,7 @@ The final brief (`Final_Project_Brief.docx`) keeps R1–R45 and adds F1–F18. C
 - [x] `EpisodesScreen` (`/shows/episodes`): four states through the shared views, `RefreshIndicator`; "Episodes" button on the show detail — R21
 - [x] `main.dart`: fake / real repository, one TVMaze `ApiClient` shared with the shows — R19
 - [x] Tests: `episode_test` (4), `episodes_model_test` (3), `http_episodes_repository_test` (3), `episodes_screen_test` (3, incl. error + Retry) — R35, F12
-- [ ] Postman screenshot of `GET /shows/169/episodes` in `docs/`; check the fields against `Episode.fromJson` — **Nikita**
+- [x] Postman screenshot of `GET /shows/169/episodes` in `docs/`; check the fields against `Episode.fromJson` — **Nikita**
 - [x] SPEC §7 / §9 / §10, `docs/map.md`, `PROPOSAL.md`: add the Episodes feature and the eighth screen — **Nikita**
 - [x] PR `feature/episodes`, reviewed by Amina — R2
 
@@ -145,7 +145,7 @@ The final brief (`Final_Project_Brief.docx`) keeps R1–R45 and adds F1–F18. C
 **Docs and repo**
 - [ ] `PROPOSAL.md` (skeleton with the facts is written; you write the sentence and the risks, then get it approved): user + sentence, features + owners, seven screens + states, data, storage + device, split, two risks — **both** · F1, F2
 - [x] `docs/decisions.md` (table header exists; the decisions are yours): 10–15 one-line decisions, owner + rejected alternative — **both** · F14
-- [ ] Postman screenshots of TVMaze in `docs/` (none yet) — **Nikita**
+- [x] Postman screenshots of TVMaze in `docs/` — **Nikita**
 - [x] `CHANGELOG.md`: v1.0.0 (date at the release) + Unreleased (v1.1.0); a v1.0.1 entry goes in at the bump — **Amina** · R4, F15
 - [ ] `docs/screenshot_about_release.png`, from the release APK on the phone — **Nikita** · F17
 - [ ] README: one-sentence pitch, **four** screenshots (now 0 of 2, TODO), build line, link to `docs/decisions.md`, 2-minute screen recording — **Nikita** · F18
