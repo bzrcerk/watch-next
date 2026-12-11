@@ -4,6 +4,13 @@ All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-11
+
+Patch release: the app is the same as 1.0.0, only the version is bumped (R39).
+
+### Added
+- Postman screenshots of TVMaze (search, show detail, 404, episodes) in `docs/`.
+
 ## [1.0.0] - 2026-12-09
 
 Week 15 milestone. Release APK signed with the team key, application id `kz.aminik.watchnext`.
