@@ -48,11 +48,11 @@ flutter build apk --release --split-per-abi --obfuscate   --split-debug-info=bui
 
 ## Tests
 
-83 tests, all offline (`MockClient`, fakes, mocked platform channels).
+89 tests, all offline (`MockClient`, fakes, mocked platform channels).
 
 ```
 $ flutter test
-00:06 +83: All tests passed!
+00:10 +89: All tests passed!
 ```
 
 ## Code quality (R37)
@@ -122,8 +122,23 @@ From lecture 14, slide 25, for **v1.1.0** (R44, F16). A box is ticked only with 
 ## Releases
 
 - [v1.0.0](https://github.com/bzrcerk/watch-next/releases/tag/v1.0.0): first signed release, arm64 APK and symbols (Nikita).
-
 - [v1.0.1](https://github.com/bzrcerk/watch-next/releases/tag/v1.0.1): patch, Kotlin Gradle plugin 2.4.20 (Amina).
 - [v1.1.0](https://github.com/bzrcerk/watch-next/releases/tag/v1.1.0): "Watched up to here" on the Episodes screen (Amina).
 
-TODO: the real-phone test results (R43, R44).
+## Real-phone test
+
+v1.1.0 APK installed from the file, on mobile data (R43, R44). Phone: _model, Android version_.
+
+| Check | Result |
+|---|---|
+| Login | |
+| Search | |
+| Offline launch (cache + banner) | |
+| Add entry | |
+| Edit entry | |
+| Delete entry | |
+| Profile photo (incl. a denied permission) | |
+| Rotate | |
+| About | `1.1.0 (2003)`, release, env prod ([screenshot](docs/release/about_v1.1.0_screenshot.jpg)) |
+
+Screen recording (2 min, F18): _link_.
