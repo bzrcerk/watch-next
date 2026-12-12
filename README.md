@@ -84,7 +84,7 @@ Owners, contracts and workflow: [`TEAM.md`](TEAM.md). Plan: [`TASKS.md`](TASKS.m
 
 ## Decisions
 
-Every decision with its owner and the alternative we rejected: [`docs/decisions.md`](docs/decisions.md) (F14).
+Every decision with its owner and the alternative we rejected: [`docs/documentation/decisions.md`](docs/documentation/decisions.md) (F14).
 
 State lives in `provider`: one `ChangeNotifier` per feature, read with `watch` / `select` in screens and `read` in callbacks — Amina.
 Every screen turns an `ApiException` into text through one exhaustive `errorMessage` in `core/api`, so a new subclass breaks the build until each screen handles it — Amina.
