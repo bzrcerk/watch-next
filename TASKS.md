@@ -148,7 +148,7 @@ The final brief (`Final_Project_Brief.docx`) keeps R1–R45 and adds F1–F18. C
 - [x] Postman screenshots of TVMaze in `docs/` — **Nikita**
 - [x] `CHANGELOG.md`: v1.0.0 (date at the release) + Unreleased (v1.1.0); a v1.0.1 entry goes in at the bump — **Amina** · R4, F15
 - [x] `docs/release/about_v1.1.0_screenshot.jpg`, from the release APK on the phone — **Nikita** · F17
-- [ ] README: one-sentence pitch, **four** screenshots (done, five), build line, link to `docs/decisions.md` (done); still missing: the 2-minute screen recording — **Nikita** · F18
+- [x] README: one-sentence pitch, **four** screenshots (done, five), build line, link to `docs/decisions.md`, 2-minute screen recording (`docs/release/screen_recording_v1.1.0.mp4`) — **Nikita** · F18
 - [x] Full MockAPI base URL in `TEAM.md` — **Amina** · F8
 
 **Release**

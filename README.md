@@ -141,4 +141,4 @@ v1.1.0 APK installed from the file, on mobile data (R43, R44). Phone: Samsung Ga
 | Rotate | OK |
 | About | `1.1.0 (2003)`, release, env prod ([screenshot](docs/release/about_v1.1.0_screenshot.jpg)) |
 
-Screen recording (2 min, F18): _link_.
+Screen recording of the main flow (F18): [`docs/release/screen_recording_v1.1.0.mp4`](docs/release/screen_recording_v1.1.0.mp4).
