@@ -99,7 +99,7 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 
 **Amina** (v1.0.1)
 - [x] Own icon (adaptive) + splash (Android 12) + display name "WatchNext" — R42
-- [ ] Bump to `1.0.1+2`; build; GitHub Release **v1.0.1** — R39, R43, R44
+- [x] Bump to `1.0.1+2`; build; GitHub Release **v1.0.1** — R39, R43, R44
 - [x] `CHANGELOG.md` entry v1.0.1 — R4
 
 **Both**
