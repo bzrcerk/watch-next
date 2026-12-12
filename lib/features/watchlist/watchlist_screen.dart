@@ -13,15 +13,9 @@ import '../../core/widgets/loading_view.dart';
 import 'watch_entry.dart';
 import 'watchlist_model.dart';
 
-// The Watchlist tab (tab 1 of HomeScreen).
-// Reads: WatchlistModel.
-// Leads to: EntryFormScreen (tap on an entry, Routes.entryForm) and
-// WatchlistModel.delete (swipe left or the Remove button, after a dialog).
-// R21: four states through the shared views. R23: delete asks first.
 class WatchlistScreen extends StatelessWidget {
   const WatchlistScreen({super.key, required this.onGoToShows});
 
-  // HomeScreen switches to the Shows tab ("Go to Shows" on the empty list).
   final VoidCallback onGoToShows;
 
   @override
@@ -33,16 +27,13 @@ class WatchlistScreen extends StatelessWidget {
     );
   }
 
-  // R21: exactly one of the four states.
   Widget _body(BuildContext context, WatchlistModel model) {
     final error = model.error;
 
-    // 1. Loading (the first time; a refresh keeps the old list on screen).
     if (model.loading && model.items.isEmpty) {
       return const LoadingView();
     }
 
-    // 2. Error; no Retry for BadResponseException.
     if (error != null) {
       return ErrorView(
         message: errorMessage(error),
@@ -50,7 +41,6 @@ class WatchlistScreen extends StatelessWidget {
       );
     }
 
-    // 3. Empty.
     if (model.items.isEmpty) {
       return EmptyView(
         text: 'Your watchlist is empty',
@@ -59,15 +49,12 @@ class WatchlistScreen extends StatelessWidget {
       );
     }
 
-    // 4. Data, sorted by name, with pull to refresh.
     return RefreshIndicator(
       onRefresh: model.load,
       child: _results(model.sorted),
     );
   }
 
-  // F6: LayoutBuilder gives the width the list really has; from
-  // kGridBreakpoint on, the entries become a grid of cards.
   Widget _results(List<WatchEntry> entries) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -81,8 +68,6 @@ class WatchlistScreen extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 360,
-            // F6: the card grows with the system font; a fixed 80 cuts the
-            // second line off at 2×.
             mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
           ),
           itemCount: entries.length,
@@ -93,10 +78,6 @@ class WatchlistScreen extends StatelessWidget {
     );
   }
 
-  // One entry. Swipe left = delete; the row leaves only when the server
-  // confirmed the delete (confirmDismiss waits for _delete).
-  // oneLine: in a grid cell the height is fixed, so the texts get one line
-  // and "…" instead of wrapping out of the card (F6).
   Widget _tile(BuildContext context, WatchEntry entry, {bool oneLine = false}) {
     final maxLines = oneLine ? 1 : null;
     final overflow = oneLine ? TextOverflow.ellipsis : null;
@@ -113,8 +94,6 @@ class WatchlistScreen extends StatelessWidget {
           maxLines: maxLines,
           overflow: overflow,
         ),
-        // The same confirm + delete as the swipe; a second tap while the
-        // request is in flight sends nothing (WatchlistModel, R26).
         trailing: IconButton(
           tooltip: 'Remove',
           icon: const Icon(Icons.delete_outline),
@@ -133,7 +112,6 @@ class WatchlistScreen extends StatelessWidget {
     );
   }
 
-  // R25: the form pops with the saved entry, or null when the user left.
   Future<void> _edit(BuildContext context, WatchEntry entry) async {
     final saved = await Navigator.pushNamed<WatchEntry>(
       context,
@@ -146,7 +124,6 @@ class WatchlistScreen extends StatelessWidget {
         .showSnackBar(SnackBar(content: Text('Saved ${saved.showName}')));
   }
 
-  // R23: ask, then delete on the server. True when the entry is gone.
   Future<bool> _delete(BuildContext context, WatchEntry entry) async {
     final confirmed = await _confirmDelete(context, entry);
     if (!confirmed) return false;
@@ -162,7 +139,6 @@ class WatchlistScreen extends StatelessWidget {
     }
   }
 
-  // showDialog<bool>: true = Remove, false = Cancel, null = tapped outside.
   Future<bool> _confirmDelete(BuildContext context, WatchEntry entry) async {
     final answer = await showDialog<bool>(
       context: context,

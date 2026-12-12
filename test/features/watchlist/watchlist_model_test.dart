@@ -17,7 +17,6 @@ WatchEntry _newEntry(int showId, String name) => WatchEntry(
 );
 
 void main() {
-  // Test 11
   test(
     'load with the fake fills items; sorted does not reorder items',
     () async {
@@ -39,7 +38,6 @@ void main() {
     },
   );
 
-  // Test 12
   test('load with a failing fake sets NoConnectionException', () async {
     final model = WatchlistModel(FakeWatchlistRepository(fail: true));
 
@@ -49,7 +47,6 @@ void main() {
     expect(model.loading, isFalse);
   });
 
-  // Test 13
   test('contains: a show cannot be added twice', () async {
     final model = WatchlistModel(FakeWatchlistRepository());
     await model.load();
@@ -85,7 +82,6 @@ void main() {
     },
   );
 
-  // F10: someone deleted the entry on the server already.
   test(
     '404: update drops the entry and rethrows; delete counts as gone',
     () async {

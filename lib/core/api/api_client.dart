@@ -9,19 +9,9 @@ import 'package:http/http.dart' as http;
 import '../storage/secure_store.dart';
 import 'api_exception.dart';
 
-// The only place the timeout is set (pool task 3).
 const kRequestTimeout = Duration(seconds: 10);
 
-// R5: every HTTP request of the app goes through here.
-// Built in: main.dart (one client per host).
-// Used by: HttpShowsRepository, HttpWatchlistRepository.
-// Each request: build the Uri → add the token → send → log → check the
-// status → decode the JSON.
 class ApiClient {
-  // Called as ApiClient(client, host: ..., store: ...).
-  // `this._host` in {} is a private named parameter (a recent Dart feature):
-  // the caller writes `host:`, the field stays private. Private, so no
-  // repository can reach the store and read the token (R9).
   ApiClient(
     this._client, {
     required this._host,
@@ -30,15 +20,11 @@ class ApiClient {
   });
 
   final http.Client _client;
-  final String _host; // e.g. api.tvmaze.com, from Env
-  final SecureStore _store; // where the token is read from
+  final String _host;
+  final SecureStore _store;
 
-  // F3: called on every 401, before UnauthorizedException is thrown.
-  // main.dart passes AuthModel.logout, so a dead token sends the user to
-  // login (AuthRedirect) wherever the request came from.
   final VoidCallback? onUnauthorized;
 
-  // `ok` is the set of statuses that count as success for this method (R8).
   Future<Object?> get(String path, {Map<String, String>? query}) {
     return _send('GET', path, query: query, ok: const {200});
   }
@@ -62,10 +48,8 @@ class ApiClient {
     Map<String, String>? query,
     Map<String, Object?>? body,
   }) async {
-    // 1. The request. Uri.https, never string concatenation.
     final request = http.Request(method, Uri.https(_host, path, query));
 
-    // 2. R9: the token is added here and nowhere else.
     final token = await _store.readToken();
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';
@@ -75,7 +59,6 @@ class ApiClient {
       request.body = jsonEncode(body);
     }
 
-    // 3. Send. No network or no answer in time → NoConnectionException.
     final stopwatch = Stopwatch()..start();
     final http.Response response;
     try {
@@ -86,24 +69,20 @@ class ApiClient {
       throw const NoConnectionException();
     }
 
-    // 4. R11: debug only, never the token or the headers.
     if (kDebugMode) {
       final ms = stopwatch.elapsedMilliseconds;
       log('$method $path ${response.statusCode} $ms ms', name: 'api');
     }
 
-    // 5. The status is checked before the body is decoded.
     _check(response, method, path, ok);
     return _decode(response, path);
   }
 
-  // Sends the request and waits for the whole body.
   Future<http.Response> _sendAndRead(http.Request request) async {
     final streamed = await _client.send(request);
     return http.Response.fromStream(streamed);
   }
 
-  // Status → ApiException (SPEC §5). Returns quietly when the status is ok.
   void _check(http.Response response, String method, String path, Set<int> ok) {
     final status = response.statusCode;
     if (ok.contains(status)) return;
@@ -114,11 +93,9 @@ class ApiClient {
     if (status == 404) throw const NotFoundException();
     if (status >= 400 && status < 500) throw ClientException(status);
     if (status >= 500) throw ServerException(status);
-    // A 2xx/3xx we did not expect, e.g. 200 where create must give 201 (R8).
     throw BadResponseException('$method $path: expected $ok, got $status');
   }
 
-  // JSON text → Dart object (List / Map). An empty body (204) → null.
   Object? _decode(http.Response response, String path) {
     if (response.body.isEmpty) return null;
     try {

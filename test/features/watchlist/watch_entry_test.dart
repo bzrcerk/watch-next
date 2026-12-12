@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_next_f/features/watchlist/watch_entry.dart';
 import 'package:watch_next_f/features/watchlist/watch_status.dart';
 
-// Shape of one item from GET /api/v1/watchlist on MockAPI.
 const _entry = '''
 {
   "id": "1",
@@ -25,7 +24,6 @@ const _entry = '''
 Map<String, dynamic> _json() => jsonDecode(_entry) as Map<String, dynamic>;
 
 void main() {
-  // Test 9
   test('fromJson parses MockAPI JSON and toJson round-trips', () {
     final entry = WatchEntry.fromJson(_json());
 
@@ -40,7 +38,6 @@ void main() {
     expect(WatchEntry.fromJson(entry.toJson()).toJson(), entry.toJson());
   });
 
-  // Test 10
   test('fromJson with a wrong type throws TypeError', () {
     final json = _json()..['showId'] = '169';
 

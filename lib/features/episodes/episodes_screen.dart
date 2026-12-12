@@ -9,10 +9,6 @@ import '../../core/widgets/loading_view.dart';
 import 'episode.dart';
 import 'episodes_model.dart';
 
-// Route: Routes.episodes (registered in main.dart, which also creates the
-// EpisodesModel for this show and starts load() there, never in build()).
-// Opened from: ShowDetailScreen, the "Episodes" button.
-// R21: four states (loading / error / empty / data) through the shared views.
 class EpisodesScreen extends StatelessWidget {
   const EpisodesScreen({super.key, required this.showName});
 
@@ -27,16 +23,13 @@ class EpisodesScreen extends StatelessWidget {
     );
   }
 
-  // R21: exactly one of the four states.
   Widget _body(EpisodesModel model) {
     final error = model.error;
 
-    // 1. Loading (the first time; a refresh keeps the old list on screen).
     if (model.loading && model.items.isEmpty) {
       return const LoadingView();
     }
 
-    // 2. Error: the same exhaustive errorMessage as the other lists.
     if (error != null) {
       return ErrorView(
         message: errorMessage(error),
@@ -44,7 +37,6 @@ class EpisodesScreen extends StatelessWidget {
       );
     }
 
-    // 3. Empty: TVMaze has no episodes for this show yet.
     if (model.items.isEmpty) {
       return EmptyView(
         text: 'No episodes for $showName yet',
@@ -53,7 +45,6 @@ class EpisodesScreen extends StatelessWidget {
       );
     }
 
-    // 4. Data, with pull to refresh.
     return RefreshIndicator(
       onRefresh: model.load,
       child: ListView.builder(

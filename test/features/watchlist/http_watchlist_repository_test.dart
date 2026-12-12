@@ -27,7 +27,6 @@ HttpWatchlistRepository _repo(MockClientHandler handler) =>
       ApiClient(MockClient(handler), host: 'example.com', store: _NoToken()),
     );
 
-// Shape MockAPI answers with (docs/postman_mockapi_2_post.png).
 Map<String, Object?> _json(String id) => {
   'id': id,
   'showId': 169,
@@ -44,7 +43,6 @@ Map<String, Object?> _json(String id) => {
 };
 
 void main() {
-  // Test 14
   test('create → 201 parsed; delete → removed from the list', () async {
     late http.Request posted;
     final repo = _repo((request) async {
@@ -93,7 +91,6 @@ void main() {
       ),
     );
 
-    // F10: the detail (and the log) names the field: an unknown status.
     expect(
       repo.getAll(),
       throwsA(

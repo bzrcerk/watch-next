@@ -19,7 +19,6 @@ Widget _app(ShowsModel model) => MultiProvider(
 
 const _delay = Duration(milliseconds: 100);
 
-// The model lives inside the tree, so pumping another widget disposes it.
 Widget _ownedApp() => MultiProvider(
   providers: [
     ChangeNotifierProvider(
@@ -32,11 +31,10 @@ Widget _ownedApp() => MultiProvider(
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({}); // in memory, no disk
+    SharedPreferences.setMockInitialValues({});
     _settings = SettingsModel(await SharedPreferences.getInstance());
   });
 
-  // Test 8
   testWidgets('error → Retry → spinner', (tester) async {
     final model = ShowsModel(FakeShowsRepository(fail: true, delay: _delay));
     await tester.pumpWidget(_app(model));
@@ -51,13 +49,12 @@ void main() {
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.pump(_delay); // let the retry finish
+    await tester.pump(_delay);
   });
 
   testWidgets('a list below 600 px, a grid from 600 px', (tester) async {
     final model = ShowsModel(FakeShowsRepository());
-    // runAsync: the fake's Future.delayed needs the real clock.
-    await tester.runAsync(() => model.search('e')); // all three fake shows
+    await tester.runAsync(() => model.search('e'));
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -70,7 +67,6 @@ void main() {
     expect(find.byType(GridView), findsOneWidget);
   });
 
-  // R12: the test fails on a pending Timer or on an exception in the console.
   testWidgets('leaving during the debounce sends nothing', (tester) async {
     await tester.pumpWidget(_ownedApp());
     await tester.enterText(find.byType(TextField), 'bad');
@@ -80,8 +76,8 @@ void main() {
   testWidgets('leaving mid-search leaves the console clean', (tester) async {
     await tester.pumpWidget(_ownedApp());
     await tester.enterText(find.byType(TextField), 'bad');
-    await tester.pump(kSearchDebounce); // the request is now in flight
+    await tester.pump(kSearchDebounce);
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(_delay); // the answer arrives after the screen is gone
+    await tester.pump(_delay);
   });
 }

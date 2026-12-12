@@ -6,16 +6,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_next_f/features/auth/profile_photo.dart';
 
-// The plugins' method channels, answered here instead of by a device.
 const _permissions = MethodChannel('flutter.baseflow.com/permissions/methods');
 const _picker = MethodChannel('plugins.flutter.io/image_picker');
 const _paths = MethodChannel('plugins.flutter.io/path_provider');
 
-const _cameraPermission = 1; // Permission.camera
+const _cameraPermission = 1;
 const _granted = 1;
 const _permanentlyDenied = 4;
 
-// A 1×1 PNG, so FileImage can decode what "the camera" returns.
 final _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
 );
@@ -33,7 +31,7 @@ void _mockPlatform(WidgetTester tester, {required int status, String? picked}) {
     _calls.add(call.method);
     return call.method == 'requestPermissions'
         ? {_cameraPermission: status}
-        : true; // openAppSettings
+        : true;
   });
   messenger.setMockMethodCallHandler(_picker, (call) async => picked);
 }
@@ -70,7 +68,7 @@ void main() {
   testWidgets('granted, then Cancel in the camera: nothing changes', (
     tester,
   ) async {
-    _mockPlatform(tester, status: _granted); // picker answers null = Cancel
+    _mockPlatform(tester, status: _granted);
     String? saved;
     await _pumpAndTakePhoto(tester, onChanged: (name) => saved = name);
 
@@ -88,7 +86,6 @@ void main() {
     _mockPlatform(tester, status: _granted, picked: shot.path);
     String? saved;
     await _pumpAndTakePhoto(tester, onChanged: (name) => saved = name);
-    // saveTo is real file I/O: give it real time, then rebuild.
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
     );

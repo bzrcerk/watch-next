@@ -11,10 +11,9 @@ void main() {
     tester,
   ) async {
     final model = WatchlistModel(FakeWatchlistRepository());
-    // runAsync: the fakes' Future.delayed needs the real clock.
     final show = await tester.runAsync(() async {
       await model.load();
-      return FakeShowsRepository().getById(82); // not in the fake watchlist
+      return FakeShowsRepository().getById(82);
     });
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
@@ -22,8 +21,8 @@ void main() {
         child: MaterialApp(home: ShowDetailScreen(show: show!)),
       ),
     );
-    expect(find.text('Game of Thrones'), findsWidgets); // title + heading
-    expect(find.text('HBO · United States'), findsOneWidget); // nested twice
+    expect(find.text('Game of Thrones'), findsWidgets);
+    expect(find.text('HBO · United States'), findsOneWidget);
 
     await tester.tap(find.text('Add to watchlist'));
     await tester.pumpAndSettle();
@@ -33,7 +32,6 @@ void main() {
     expect(find.text('Add to watchlist'), findsNothing);
   });
 
-  // F5: the screen composes the catalogue show with the user's own entry.
   testWidgets('a show in the watchlist shows "Your progress" from both sides', (
     tester,
   ) async {
@@ -50,7 +48,6 @@ void main() {
         child: MaterialApp(home: ShowDetailScreen(show: inList)),
       ),
     );
-    // Breaking Bad: S5 E16 of 62 episodes, completed, and the show has ended.
     expect(
       find.text('Your progress: S5 · E16 · completed · 26 %'),
       findsOneWidget,
@@ -64,14 +61,12 @@ void main() {
     );
     expect(find.textContaining('Your progress'), findsNothing);
 
-    // Added as "planned" while the catalogue says it has ended.
     await tester.tap(find.text('Add to watchlist'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Your progress: S1 · E0 · planned'), findsOne);
     expect(find.text('Ended: every episode is out'), findsOneWidget);
   });
 
-  // F6: poster above the text below 600 px, beside it from 600 px.
   testWidgets('one column below 600 px, a row from 600 px', (tester) async {
     final model = WatchlistModel(FakeWatchlistRepository());
     final show = await tester.runAsync(() => FakeShowsRepository().getById(82));

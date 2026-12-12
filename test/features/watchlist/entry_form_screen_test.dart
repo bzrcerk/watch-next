@@ -8,13 +8,11 @@ import 'package:watch_next_f/features/watchlist/watchlist_model.dart';
 
 const _delay = Duration(milliseconds: 100);
 
-// A host page that opens the form and keeps what it popped with.
 Future<WatchlistModel> _openForm(
   WidgetTester tester,
   void Function(WatchEntry?) onResult, {
   FakeWatchlistRepository? repository,
 }) async {
-  // Tall enough that the whole form is built without scrolling.
   await tester.binding.setSurfaceSize(const Size(800, 1400));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final model = WatchlistModel(
@@ -28,8 +26,6 @@ Future<WatchlistModel> _openForm(
     ChangeNotifierProvider.value(
       value: model,
       child: MaterialApp(
-        // A Scaffold, like the Watchlist under the form: a SnackBar shown
-        // as the form pops needs one to appear on.
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -79,7 +75,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('open'), findsOneWidget); // clean: gone, no dialog
+    expect(find.text('open'), findsOneWidget);
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -114,7 +110,6 @@ void main() {
     expect(find.text('At most 10'), findsOneWidget);
   });
 
-  // F10: the entry was deleted on another phone while the form was open.
   testWidgets('404 on save: "gone", back to the list, entry dropped', (
     tester,
   ) async {
@@ -127,7 +122,7 @@ void main() {
     }, repository: repository);
     final id = model.items.firstWhere((e) => e.showName == 'Severance').id;
 
-    final deleting = repository.delete(id); // "another phone"
+    final deleting = repository.delete(id);
     await tester.pump(_delay);
     await deleting;
 
@@ -136,7 +131,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(popped, isTrue);
-    expect(result, isNull); // nothing was saved
+    expect(result, isNull);
     expect(find.text('This entry is gone: it was deleted'), findsOneWidget);
     expect(model.items.any((e) => e.id == id), isFalse);
   });

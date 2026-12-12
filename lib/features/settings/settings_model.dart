@@ -1,12 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// R17, R20, R32: settings kept in shared_preferences.
-// Created in: main.dart, from prefs loaded before runApp, so the first frame
-// already has the right theme (no flash).
-// Used by: WatchNextApp (dark → theme), ShowsScreen (hideEnded),
-// SettingsScreen (the switches, the avatar name).
-// The token never goes here: it lives in SecureStore (R29).
 class SettingsModel extends ChangeNotifier {
   SettingsModel(this._prefs)
     : _dark = _prefs.getBool(_darkKey) ?? false,
@@ -30,8 +24,6 @@ class SettingsModel extends ChangeNotifier {
   bool get hideEnded => _hideEnded;
   String? get avatarFile => _avatarFile;
 
-  // R41: a watchlist host typed in Settings (debug builds only); null = the
-  // host from Env. main.dart uses it at the next start, and only if kDebugMode.
   String? get devHost => _devHost;
 
   Future<void> setDark(bool value) async {
@@ -46,14 +38,12 @@ class SettingsModel extends ChangeNotifier {
     await _prefs.setBool(_hideEndedKey, value);
   }
 
-  // The file itself is in Documents (ProfilePhoto); only its name is kept here.
   Future<void> setAvatar(String fileName) async {
     _avatarFile = fileName;
     notifyListeners();
     await _prefs.setString(_avatarKey, fileName);
   }
 
-  // An empty field clears the override: back to the host from Env.
   Future<void> setDevHost(String value) async {
     final host = value.trim();
     _devHost = host.isEmpty ? null : host;

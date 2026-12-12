@@ -3,10 +3,6 @@ import 'schedule.dart';
 import 'show_image.dart';
 import '../../core/api/json_field.dart';
 
-// R13: one TV series from TVMaze. Nested: ShowImage, Network → Country,
-// Schedule, each with its own fromJson.
-// Made by: HttpShowsRepository / ShowsCache (fromJson), FakeShowsRepository.
-// Shown by: ShowTile, ShowDetailScreen.
 class Show {
   const Show({
     required this.id,
@@ -24,11 +20,7 @@ class Show {
     this.summary,
   });
 
-  // Casts that fail throw TypeError; the repository turns that into
-  // BadResponseException('shows.<field>: …') (R15). No `!` here (R14).
   factory Show.fromJson(Map<String, dynamic> json) {
-    // readField: a failure names its field, nested ones with a path (F10),
-    // e.g. "network.country.code".
     return Show(
       id: readField(json, 'id', (v) => (v as num).toInt()),
       name: readField(json, 'name', (v) => v as String),
@@ -76,9 +68,8 @@ class Show {
   final Schedule schedule;
   final String? officialSite;
   final String url;
-  final String? summary; // HTML from TVMaze; show plainSummary instead.
+  final String? summary;
 
-  // R16: derived values live on the model, never in build().
   String get plainSummary =>
       (summary ?? '').replaceAll(RegExp(r'<[^>]*>'), '').trim();
 
@@ -90,13 +81,11 @@ class Show {
     return '${start.year}–${ended?.year ?? ''}';
   }
 
-  // "2008–2013 · Drama, Crime": the second line in the list and on the detail.
   String get infoLine {
     final parts = [yearsLabel, genres.join(', ')];
     return parts.where((part) => part.isNotEmpty).join(' · ');
   }
 
-  // "AMC · United States" (Show → Network → Country), or null when unknown.
   String? get networkLabel {
     final network = this.network;
     if (network == null) return null;
@@ -105,13 +94,11 @@ class Show {
     return '${network.name} · ${country.name}';
   }
 
-  // "Sunday 22:00", or null when TVMaze has no days.
   String? get scheduleLabel {
     if (schedule.days.isEmpty) return null;
     return '${schedule.days.join(', ')} ${schedule.time}'.trim();
   }
 
-  // Same shape as TVMaze, so the cache can store toJson and read fromJson.
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
@@ -159,6 +146,5 @@ class Show {
   );
 }
 
-// "2008-01-20" → DateTime; null stays null (premiered / ended).
 DateTime? _date(Object? value) =>
     value == null ? null : DateTime.parse(value as String);

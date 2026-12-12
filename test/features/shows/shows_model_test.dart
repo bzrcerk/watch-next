@@ -5,7 +5,6 @@ import 'package:watch_next_f/features/shows/shows_repository.dart';
 import 'package:watch_next_f/features/shows/shows_model.dart';
 
 void main() {
-  // Test 3
   test('search with the fake fills items', () async {
     final model = ShowsModel(FakeShowsRepository());
 
@@ -16,7 +15,6 @@ void main() {
     expect(model.error, isNull);
   });
 
-  // Test 4
   test('search with a failing fake sets NoConnectionException', () async {
     final model = ShowsModel(FakeShowsRepository(fail: true));
 
@@ -35,16 +33,15 @@ void main() {
     expect(model.error, isNull);
   });
 
-  // R16, R20
   test('visibleItems hides ended shows only when asked', () async {
     final model = ShowsModel(FakeShowsRepository());
-    await model.search('e'); // Breaking Bad, Game of Thrones (ended), Severance
+    await model.search('e');
 
     expect(model.visibleItems(hideEnded: false), hasLength(3));
     expect(model.visibleItems(hideEnded: true).map((s) => s.name), [
       'Severance',
     ]);
-    expect(model.items, hasLength(3)); // items itself is never filtered
+    expect(model.items, hasLength(3));
   });
 
   test(
@@ -61,7 +58,6 @@ void main() {
   );
 }
 
-// Answers as HttpShowsRepository does when offline with a saved search.
 class _CachedRepository extends FakeShowsRepository {
   @override
   Future<SearchResult> search(String query) async =>

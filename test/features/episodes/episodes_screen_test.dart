@@ -33,10 +33,9 @@ void main() {
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.pump(_delay); // let the retry finish
+    await tester.pump(_delay);
   });
 
-  // R12: the test fails on an exception in the console.
   testWidgets('leaving mid-request leaves the console clean', (tester) async {
     await tester.pumpWidget(_app(FakeEpisodesRepository(delay: _delay)));
     await tester.pumpWidget(const SizedBox());

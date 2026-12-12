@@ -22,7 +22,6 @@ class _NoToken implements SecureStore {
   Future<void> deleteToken() async {}
 }
 
-// In memory: tests never touch the disk.
 class _MemoryCache implements ShowsCache {
   String? query;
   List<Show>? items;
@@ -44,7 +43,6 @@ HttpShowsRepository _repo(MockClientHandler handler, [ShowsCache? cache]) =>
       cache ?? _MemoryCache(),
     );
 
-// The fields Show.fromJson needs, in TVMaze's shape.
 Map<String, Object?> _show(Object? id) => {
   'id': id,
   'name': 'Breaking Bad',
@@ -74,7 +72,6 @@ void main() {
     expect(result.fromCache, isFalse);
   });
 
-  // R30
   test('offline → the saved search with fromCache: true', () async {
     final cache = _MemoryCache();
     var online = true;
@@ -87,7 +84,7 @@ void main() {
         200,
       );
     }, cache);
-    await repo.search('breaking'); // saved
+    await repo.search('breaking');
 
     online = false;
     final result = await repo.search('breaking');
@@ -102,7 +99,6 @@ void main() {
     expect(repo.search('breaking'), throwsA(isA<NoConnectionException>()));
   });
 
-  // F10: the detail (and the log) names the field that was wrong.
   test('a wrong type → BadResponseException naming shows.id', () {
     final repo = _repo((_) async => http.Response(jsonEncode(_show('x')), 200));
 

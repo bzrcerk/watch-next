@@ -5,7 +5,6 @@ import 'package:watch_next_f/core/env.dart';
 import 'package:watch_next_f/features/settings/about_screen.dart';
 
 void main() {
-  // R41: About shows version (build), mode, Env.name and both hosts.
   testWidgets('shows version, mode, env and hosts', (tester) async {
     PackageInfo.setMockInitialValues(
       appName: 'WatchNext',
@@ -18,7 +17,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1.0.1 (2)'), findsOneWidget);
-    expect(find.text('debug'), findsOneWidget); // tests run in debug
+    expect(find.text('debug'), findsOneWidget);
     expect(find.text(Env.name), findsOneWidget);
     expect(find.text(Env.showsHost), findsOneWidget);
     expect(find.text(Env.watchlistHost), findsOneWidget);

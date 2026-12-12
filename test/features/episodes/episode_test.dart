@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_next_f/features/episodes/episode.dart';
 
-// Shape of one item of GET /shows/169/episodes on TVMaze (trimmed).
 Map<String, dynamic> _pilot() => {
   'id': 12192,
   'name': 'Pilot',
@@ -19,7 +18,7 @@ void main() {
     final episode = Episode.fromJson(_pilot());
 
     expect(episode.id, 12192);
-    expect(episode.rating, 8.0); // int 8 in JSON, read as num → double
+    expect(episode.rating, 8.0);
     expect(episode.airdate, DateTime(2008, 1, 20));
     expect(episode.code, 'S01E01');
     expect(episode.infoLine, '2008-01-20 · 60 min');
