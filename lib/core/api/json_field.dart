@@ -1,5 +1,7 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
+
 import 'api_exception.dart';
 
 class JsonFieldError extends TypeError {
@@ -31,6 +33,6 @@ BadResponseException badBody(String resource, Object error) {
     JsonFieldError(:final field, :final cause) => '$resource.$field: $cause',
     _ => '$resource: $error',
   };
-  log(detail, name: 'api');
+  if (kDebugMode) log(detail, name: 'api'); // never in a release build
   return BadResponseException(detail);
 }
