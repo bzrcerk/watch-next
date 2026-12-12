@@ -6,6 +6,8 @@ import '../../core/api/error_message.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
+import '../watchlist/watch_entry.dart';
+import '../watchlist/watchlist_model.dart';
 import 'episode.dart';
 import 'episodes_model.dart';
 
@@ -13,6 +15,8 @@ import 'episodes_model.dart';
 // EpisodesModel for this show and starts load() there, never in build()).
 // Opened from: ShowDetailScreen, the "Episodes" button.
 // R21: four states (loading / error / empty / data) through the shared views.
+// When the show is in the watchlist, each numbered episode has a
+// "Watched up to here" button (WatchlistModel.markWatchedUpTo).
 class EpisodesScreen extends StatelessWidget {
   const EpisodesScreen({super.key, required this.showName});
 
@@ -21,14 +25,15 @@ class EpisodesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<EpisodesModel>();
+    final entry = context.watch<WatchlistModel>().entryFor(model.showId);
     return Scaffold(
       appBar: AppBar(title: Text(showName)),
-      body: _body(model),
+      body: _body(model, entry),
     );
   }
 
   // R21: exactly one of the four states.
-  Widget _body(EpisodesModel model) {
+  Widget _body(EpisodesModel model, WatchEntry? entry) {
     final error = model.error;
 
     // 1. Loading (the first time; a refresh keeps the old list on screen).
@@ -58,17 +63,48 @@ class EpisodesScreen extends StatelessWidget {
       onRefresh: model.load,
       child: ListView.builder(
         itemCount: model.items.length,
-        itemBuilder: (context, i) => _tile(model.items[i]),
+        itemBuilder: (context, i) => _tile(context, model.items[i], entry),
       ),
     );
   }
 
-  Widget _tile(Episode episode) {
+  Widget _tile(BuildContext context, Episode episode, WatchEntry? entry) {
     final info = episode.infoLine;
+    final number = episode.number;
     return ListTile(
       leading: Text(episode.code),
       title: Text(episode.name),
       subtitle: info.isEmpty ? null : Text(info),
+      // A special has no number: it cannot be a point of progress.
+      trailing: entry == null || number == null
+          ? null
+          : IconButton(
+              tooltip: 'Watched up to here',
+              icon: Icon(
+                entry.hasWatched(episode.season, number)
+                    ? Icons.check_circle
+                    : Icons.check_circle_outline,
+              ),
+              onPressed: () => _markWatched(context, episode.season, number),
+            ),
     );
+  }
+
+  Future<void> _markWatched(
+    BuildContext context,
+    int season,
+    int number,
+  ) async {
+    final watchlist = context.read<WatchlistModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await watchlist.markWatchedUpTo(
+        context.read<EpisodesModel>().showId,
+        season: season,
+        episode: number,
+      );
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(e))));
+    }
   }
 }

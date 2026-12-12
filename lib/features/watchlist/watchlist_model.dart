@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
 import 'watch_entry.dart';
+import 'watch_status.dart';
 import 'watchlist_repository.dart';
 
 // R17: the state of the watchlist: items, loading, error, saving.
@@ -94,6 +95,27 @@ class WatchlistModel extends ChangeNotifier {
     } finally {
       _setSaving(false);
     }
+  }
+
+  // Episodes screen, "watched up to here": moves this show's entry to that
+  // episode; a planned show becomes watching. Null when the show is not in
+  // the watchlist or nothing was sent (R26). Errors go through as in update.
+  Future<WatchEntry?> markWatchedUpTo(
+    int showId, {
+    required int season,
+    required int episode,
+  }) async {
+    final entry = entryFor(showId);
+    if (entry == null) return null;
+    return update(
+      entry.copyWith(
+        season: season,
+        episode: episode,
+        status: entry.status == WatchStatus.planned
+            ? WatchStatus.watching
+            : null,
+      ),
+    );
   }
 
   // True when the entry is gone from the server, false when nothing was

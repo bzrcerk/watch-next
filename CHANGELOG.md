@@ -4,6 +4,9 @@ All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachange
 
 ## [Unreleased]
 
+### Added
+- Episodes: "Watched up to here" on every numbered episode of a show in the watchlist; it moves the watchlist entry to that episode (a planned show becomes watching), and episodes up to the saved progress are ticked.
+
 ## [1.0.1] - 2026-12-11
 
 Patch release: the app is the same as 1.0.0; the version is bumped (R39) and the build is updated.
