@@ -6,10 +6,13 @@ All notable changes to WatchNext. Format: [Keep a Changelog](https://keepachange
 
 ## [1.0.1] - 2026-12-11
 
-Patch release: the app is the same as 1.0.0, only the version is bumped (R39).
+Patch release: the app is the same as 1.0.0; the version is bumped (R39) and the build is updated.
 
 ### Added
 - Postman screenshots of TVMaze (search, show detail, 404, episodes) in `docs/`.
+
+### Fixed
+- Kotlin Gradle plugin 2.4.0 → 2.4.20: the release build no longer warns that Flutter support for the Kotlin version will be dropped.
 
 ## [1.0.0] - 2026-12-09
 
