@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/api/api_exception.dart';
 import 'watch_entry.dart';
+import 'watch_status.dart';
 import 'watchlist_repository.dart';
 
 class WatchlistModel extends ChangeNotifier {
@@ -75,6 +76,24 @@ class WatchlistModel extends ChangeNotifier {
     } finally {
       _setSaving(false);
     }
+  }
+
+  Future<WatchEntry?> markWatchedUpTo(
+    int showId, {
+    required int season,
+    required int episode,
+  }) async {
+    final entry = entryFor(showId);
+    if (entry == null) return null;
+    return update(
+      entry.copyWith(
+        season: season,
+        episode: episode,
+        status: entry.status == WatchStatus.planned
+            ? WatchStatus.watching
+            : null,
+      ),
+    );
   }
 
   Future<bool> delete(String id) async {

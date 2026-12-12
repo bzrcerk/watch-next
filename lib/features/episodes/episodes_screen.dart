@@ -6,6 +6,8 @@ import '../../core/api/error_message.dart';
 import '../../core/widgets/empty_view.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/loading_view.dart';
+import '../watchlist/watch_entry.dart';
+import '../watchlist/watchlist_model.dart';
 import 'episode.dart';
 import 'episodes_model.dart';
 
@@ -17,13 +19,14 @@ class EpisodesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<EpisodesModel>();
+    final entry = context.watch<WatchlistModel>().entryFor(model.showId);
     return Scaffold(
       appBar: AppBar(title: Text(showName)),
-      body: _body(model),
+      body: _body(model, entry),
     );
   }
 
-  Widget _body(EpisodesModel model) {
+  Widget _body(EpisodesModel model, WatchEntry? entry) {
     final error = model.error;
 
     if (model.loading && model.items.isEmpty) {
@@ -49,17 +52,47 @@ class EpisodesScreen extends StatelessWidget {
       onRefresh: model.load,
       child: ListView.builder(
         itemCount: model.items.length,
-        itemBuilder: (context, i) => _tile(model.items[i]),
+        itemBuilder: (context, i) => _tile(context, model.items[i], entry),
       ),
     );
   }
 
-  Widget _tile(Episode episode) {
+  Widget _tile(BuildContext context, Episode episode, WatchEntry? entry) {
     final info = episode.infoLine;
+    final number = episode.number;
     return ListTile(
       leading: Text(episode.code),
       title: Text(episode.name),
       subtitle: info.isEmpty ? null : Text(info),
+      trailing: entry == null || number == null
+          ? null
+          : IconButton(
+              tooltip: 'Watched up to here',
+              icon: Icon(
+                entry.hasWatched(episode.season, number)
+                    ? Icons.check_circle
+                    : Icons.check_circle_outline,
+              ),
+              onPressed: () => _markWatched(context, episode.season, number),
+            ),
     );
+  }
+
+  Future<void> _markWatched(
+    BuildContext context,
+    int season,
+    int number,
+  ) async {
+    final watchlist = context.read<WatchlistModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await watchlist.markWatchedUpTo(
+        context.read<EpisodesModel>().showId,
+        season: season,
+        episode: number,
+      );
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(errorMessage(e))));
+    }
   }
 }
