@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "kz.aminik.watchnext2"
+        applicationId = "kz.aminik.watchnext"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

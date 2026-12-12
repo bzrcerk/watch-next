@@ -4,15 +4,13 @@ WatchNext is a TV-series tracker for people who watch several shows at once and 
 
 ## Screenshots
 
-TODO (Amina + Nikita): four screenshots from a real phone, saved in `docs/` and linked here (F18), and a two-minute screen recording of the main flow, in `docs/` or linked.
+From a real phone, release build **v1.0.0** (About: `1.0.0 (1)`, mode release, env local).
 
-<!--
-![Shows](docs/screenshot_shows.png)
-![Show detail](docs/screenshot_show_detail.png)
-![Watchlist](docs/screenshot_watchlist.png)
-![Entry form](docs/screenshot_entry_form.png)
-Recording: docs/main_flow.mp4 (or a link)
--->
+| Shows | Show detail | Watchlist | Entry form | About |
+|---|---|---|---|---|
+| <img src="docs/release/shows_screen_screenshot.jpg" width="160" alt="Shows"> | <img src="docs/release/detail_screen_screenshot.jpg" width="160" alt="Show detail"> | <img src="docs/release/watchlist_screen_screenshot.jpg" width="160" alt="Watchlist"> | <img src="docs/release/entry_group_screenshot.jpg" width="160" alt="Entry form"> | <img src="docs/release/about_screen_screenshot.jpg" width="160" alt="About"> |
+
+TODO (Amina + Nikita): a two-minute screen recording of the main flow, in `docs/` or linked (F18).
 
 ## Run
 
@@ -118,10 +116,10 @@ From lecture 14, slide 25, for **v1.1.0** (R44, F16). A box is ticked only with 
 
 **Build and test**
 - [x] release build with the production define: `--dart-define-from-file=env/prod.json`
-- [x] `--obfuscate` + `--split-debug-info`; symbols archived with the build: `watchnext-v1.1.0-symbols.tar.gz` on the [v1.1.0 release](https://github.com/bzrcerk/watch-next/releases/tag/v1.1.0); signer in `docs/keytool_printcert.txt`
-- [x] installed from the APK on a real phone, on mobile data — TODO (Amina + Nikita): phone model, Android version, date
-- [x] first launch, offline launch, a denied permission, rotate — TODO (Amina + Nikita): what you saw
-- [x] About screen shows the right version and host — TODO (Nikita): `docs/screenshot_about_release.png`
+- [x] `--obfuscate` + `--split-debug-info`; symbols archived with the build: `watchnext-v1.1.0-symbols.tar.gz` on the [v1.1.0 release](https://github.com/bzrcerk/watch-next/releases/tag/v1.1.0); signer in `docs/documentation/keytool_printcert.txt`
+- [ ] installed from the APK on a real phone, on mobile data — TODO (Amina + Nikita): phone model, Android version, date
+- [ ] first launch, offline launch, a denied permission, rotate — TODO (Amina + Nikita): what you saw
+- [ ] About screen shows the right version and host — TODO: a screenshot from the **v1.1.0** APK (`1.1.0 (3)`, env prod); the one above is v1.0.0, env local
 
 ## Releases
 
