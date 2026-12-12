@@ -10,10 +10,6 @@ import '../auth/auth_model.dart';
 import '../auth/profile_photo.dart';
 import 'settings_model.dart';
 
-// The Settings tab (tab 2 of HomeScreen).
-// Reads: SettingsModel. Contains: ProfilePhoto (Amina, R31).
-// Leads to: SettingsModel.setDark / setHideEnded / setAvatar, and
-// AuthModel.logout → AuthRedirect opens login (sign out, R29), Routes.about (R41).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -50,8 +46,6 @@ class SettingsScreen extends StatelessWidget {
             onChanged: (value) =>
                 unawaited(context.read<SettingsModel>().setHideEnded(value)),
           ),
-          // R41: debug builds only; kDebugMode is a constant, so a release
-          // build does not even contain this field.
           if (kDebugMode) _devHostField(context, settings.devHost),
           ListTile(
             leading: const Icon(Icons.info_outline),
@@ -63,7 +57,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  // Applied at the next start (main.dart builds the ApiClient once).
   Widget _devHostField(BuildContext context, String? devHost) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -82,9 +75,6 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
-  // R29, F7: sign out is destructive, so it asks first. Then logout deletes
-  // the token and AuthRedirect (main.dart) replaces the whole stack with
-  // login, so there is no way back.
   Future<void> _signOut(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -103,7 +93,7 @@ class SettingsScreen extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true) return; // Cancel or tapped outside
+    if (confirmed != true) return;
     if (!context.mounted) return;
     await context.read<AuthModel>().logout();
   }

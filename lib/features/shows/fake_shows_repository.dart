@@ -5,10 +5,6 @@ import 'schedule.dart';
 import 'show.dart';
 import 'shows_repository.dart';
 
-// R7: the catalogue without network. Used with --dart-define=USE_FAKES=true
-// (main.dart) and in the tests.
-// Deterministic: always the same three shows. `fail: true` throws
-// NoConnectionException, so the error state can be shown offline.
 class FakeShowsRepository implements ShowsRepository {
   FakeShowsRepository({this.fail = false, this.delay = Duration.zero});
 

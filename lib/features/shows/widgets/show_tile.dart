@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../show.dart';
 
-// One show in the list or the grid: poster, name, years and genres.
-// Used by: ShowsScreen. Tapping it opens ShowDetailScreen (onTap).
 class ShowTile extends StatelessWidget {
   const ShowTile({super.key, required this.show, this.onTap});
 

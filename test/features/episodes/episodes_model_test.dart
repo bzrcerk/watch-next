@@ -27,7 +27,6 @@ void main() {
     expect(model.loading, isFalse);
   });
 
-  // R12: no notifyListeners after dispose (that would throw).
   test('an answer after dispose is ignored', () async {
     final model = EpisodesModel(
       FakeEpisodesRepository(delay: const Duration(milliseconds: 10)),

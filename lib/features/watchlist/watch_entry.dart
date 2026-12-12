@@ -1,9 +1,6 @@
 import 'watch_status.dart';
 import '../../core/api/json_field.dart';
 
-// R13: one entry of the user's watchlist (MockAPI `watchlist` resource).
-// Made by: HttpWatchlistRepository (fromJson), EntryFormScreen,
-// AddToWatchlistButton. Shown by: WatchlistScreen, EntryFormScreen.
 class WatchEntry {
   const WatchEntry({
     required this.id,
@@ -20,11 +17,7 @@ class WatchEntry {
     this.finishedAt,
   });
 
-  // Casts that fail throw TypeError, an unknown status throws ArgumentError;
-  // the repository turns both into BadResponseException('watchlist.<field>: …')
-  // (R15). No `!` here (R14).
   factory WatchEntry.fromJson(Map<String, dynamic> json) {
-    // readField: a failure names its field (F10), e.g. "season".
     return WatchEntry(
       id: readField(json, 'id', (v) => v as String),
       showId: readField(json, 'showId', (v) => (v as num).toInt()),
@@ -57,20 +50,19 @@ class WatchEntry {
     );
   }
 
-  final String id; // MockAPI generates it as a string
-  final int showId; // TVMaze show id
+  final String id;
+  final int showId;
   final String showName;
   final String? posterUrl;
   final WatchStatus status;
-  final int season; // >= 1
-  final int episode; // >= 0
+  final int season;
+  final int episode;
   final int? totalEpisodes;
-  final int? rating; // 1..10
+  final int? rating;
   final DateTime startedAt;
   final DateTime? finishedAt;
-  final String note; // may be ""
+  final String note;
 
-  // R16: derived values live on the model, never in build().
   double? get progress {
     final total = totalEpisodes;
     if (total == null || total == 0) return null;
@@ -79,7 +71,6 @@ class WatchEntry {
 
   bool get isFinished => status == WatchStatus.completed;
 
-  // Episodes screen: is this episode at or before the saved progress?
   bool hasWatched(int season, int number) =>
       season < this.season || (season == this.season && number <= episode);
 
@@ -98,8 +89,6 @@ class WatchEntry {
     'note': note,
   };
 
-  // Note: `?? this.x` cannot set a nullable field back to null; the form
-  // builds a new WatchEntry when it clears finishedAt / rating / totalEpisodes.
   WatchEntry copyWith({
     String? id,
     int? showId,

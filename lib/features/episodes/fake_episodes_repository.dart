@@ -2,10 +2,6 @@ import '../../core/api/api_exception.dart';
 import 'episode.dart';
 import 'episodes_repository.dart';
 
-// R7: episodes without network. Used with --dart-define=USE_FAKES=true
-// (main.dart) and in the tests.
-// Deterministic: the same four episodes for every show, so every fake show
-// has an Episodes screen. `fail: true` throws NoConnectionException.
 class FakeEpisodesRepository implements EpisodesRepository {
   FakeEpisodesRepository({this.fail = false, this.delay = Duration.zero});
 

@@ -7,13 +7,6 @@ import 'watch_entry.dart';
 import 'watch_status.dart';
 import 'watchlist_model.dart';
 
-// Route: Routes.entryForm (registered in main.dart).
-// Opened from: WatchlistScreen (tap on an entry); the entry is the route
-// argument. An entry with an empty id is created, otherwise edited.
-// Leads to: WatchlistModel.create / update, then Navigator.pop(savedEntry);
-// the caller awaits pushNamed<WatchEntry> and checks null + mounted (R25).
-// R24: Form + validators, controllers disposed, dropdown, date pickers,
-// keyboard handled. R25: PopScope. R26: Save disabled while saving.
 class EntryFormScreen extends StatefulWidget {
   const EntryFormScreen({super.key, required this.entry});
 
@@ -26,8 +19,6 @@ class EntryFormScreen extends StatefulWidget {
 class _EntryFormScreenState extends State<EntryFormScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // One controller per text field (R24). Created in initState, disposed in
-  // dispose.
   late final TextEditingController _season;
   late final TextEditingController _episode;
   late final TextEditingController _total;
@@ -36,12 +27,10 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   late final TextEditingController _startedText;
   late final TextEditingController _finishedText;
 
-  // Values that are not typed: picked from the dropdown / the date pickers.
   late WatchStatus _status;
   late DateTime _startedAt;
   DateTime? _finishedAt;
 
-  // R25: true after the first change; then leaving asks first.
   bool _dirty = false;
 
   @override
@@ -72,14 +61,10 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     super.dispose();
   }
 
-  // ---- Build ---------------------------------------------------------------
-
   @override
   Widget build(BuildContext context) {
     final saving = context.select<WatchlistModel, bool>((m) => m.saving);
     return PopScope(
-      // R25: a clean form leaves at once; a dirty one asks. Save leaves with
-      // Navigator.pop, which PopScope does not block, so Save never asks.
       canPop: !_dirty,
       onPopInvokedWithResult: _onPopBlocked,
       child: Scaffold(
@@ -108,7 +93,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     );
   }
 
-  // R24: DropdownButtonFormField for the status.
   Widget _statusField() {
     return DropdownButtonFormField<WatchStatus>(
       initialValue: _status,
@@ -123,7 +107,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     );
   }
 
-  // Season, episode, total episodes, rating: a number keyboard, Next moves on.
   Widget _numberField(
     TextEditingController controller,
     String label,
@@ -155,7 +138,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     );
   }
 
-  // R24: readOnly date fields; a tap opens showDatePicker.
   Widget _startedField() {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -171,7 +153,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     );
   }
 
-  // Finished is optional: when it is set, the icon clears it.
   Widget _finishedField() {
     final Widget icon;
     if (_finishedAt == null) {
@@ -194,7 +175,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     );
   }
 
-  // R26: disabled with a small spinner while the request is in flight.
   Widget _saveButton(bool saving) {
     if (saving) {
       return const FilledButton(
@@ -208,8 +188,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     return FilledButton(onPressed: _save, child: const Text('Save'));
   }
 
-  // ---- Validators (R24): the message appears under the field ---------------
-
   String? _validateSeason(String? text) {
     return _checkNumber(text, optional: false, min: 1);
   }
@@ -217,7 +195,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   String? _validateEpisode(String? text) {
     final numberError = _checkNumber(text, optional: false, min: 0);
     if (numberError != null) return numberError;
-    // Depends on another field: not more episodes than the total.
     final episode = int.tryParse(text?.trim() ?? '');
     final total = int.tryParse(_total.text.trim());
     if (episode != null && total != null && episode > total) {
@@ -242,7 +219,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     return null;
   }
 
-  // Shared by the number fields: empty / not a whole number / out of range.
   String? _checkNumber(
     String? text, {
     required bool optional,
@@ -261,8 +237,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     return null;
   }
 
-  // ---- Callbacks -----------------------------------------------------------
-
   void _markDirty() {
     if (!_dirty) setState(() => _dirty = true);
   }
@@ -278,7 +252,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 
   Future<void> _pickStarted() async {
     final date = await _showPicker(_startedAt);
-    if (date == null) return; // the picker was cancelled
+    if (date == null) return;
     setState(() {
       _startedAt = date;
       _startedText.text = _formatDate(date);
@@ -304,7 +278,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     });
   }
 
-  // R25: Back was pressed on a dirty form (canPop was false).
   Future<void> _onPopBlocked(bool didPop, Object? result) async {
     if (didPop) return;
     final discard = await _confirmDiscard();
@@ -346,12 +319,10 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       } else {
         saved = await model.update(entry);
       }
-      if (saved == null) return; // nothing was sent (already saving)
+      if (saved == null) return;
       if (!mounted) return;
-      Navigator.pop(context, saved); // R25: back to the caller with the result
+      Navigator.pop(context, saved);
     } on NotFoundException {
-      // F10: the entry was deleted elsewhere; the model already dropped it.
-      // Say so and go back to the list (null: nothing was saved).
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('This entry is gone: it was deleted')),
@@ -364,7 +335,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     }
   }
 
-  // A new WatchEntry, not copyWith: cleared fields must become null.
   WatchEntry _entryFromFields() {
     final entry = widget.entry;
     return WatchEntry(
@@ -384,7 +354,6 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   }
 }
 
-// "2026-12-06" for the date fields; "" when there is no date.
 String _formatDate(DateTime? date) {
   if (date == null) return '';
   return date.toIso8601String().split('T').first;

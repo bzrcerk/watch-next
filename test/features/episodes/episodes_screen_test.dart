@@ -11,7 +11,6 @@ import 'package:watch_next_f/features/watchlist/watchlist_model.dart';
 
 const _delay = Duration(milliseconds: 100);
 
-// Show 169 is in the fake watchlist (Breaking Bad, S05E16); 1 is not.
 Widget _app(
   FakeEpisodesRepository repository, {
   int showId = 169,
@@ -49,10 +48,9 @@ void main() {
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.pump(_delay); // let the retry finish
+    await tester.pump(_delay);
   });
 
-  // R12: the test fails on an exception in the console.
   testWidgets('leaving mid-request leaves the console clean', (tester) async {
     await tester.pumpWidget(_app(FakeEpisodesRepository(delay: _delay)));
     await tester.pumpWidget(const SizedBox());
@@ -68,8 +66,6 @@ void main() {
     await tester.pump(Duration.zero); // the fakes answer
     await tester.pump(); // the list is drawn
 
-    // S05E16 saved: the three numbered episodes are watched, the special
-    // has no button.
     expect(find.byIcon(Icons.check_circle), findsNWidgets(3));
     expect(find.byTooltip('Watched up to here'), findsNWidgets(3));
 
@@ -109,7 +105,6 @@ void main() {
   });
 }
 
-// Loads the two fake entries, then every save fails with no connection.
 class _UpdateFails extends FakeWatchlistRepository {
   @override
   Future<WatchEntry> update(WatchEntry entry) async =>

@@ -43,7 +43,7 @@ Widget _app(_MemoryStore store, {required bool signedIn}) => WatchNextApp(
 
 void main() {
   setUp(() async {
-    SharedPreferences.setMockInitialValues({}); // in memory, no disk
+    SharedPreferences.setMockInitialValues({});
     _prefs = await SharedPreferences.getInstance();
   });
 
@@ -54,7 +54,7 @@ void main() {
     expect(find.text('Search for a series'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.bookmark_border));
-    await tester.pumpAndSettle(); // the fake watchlist loads
+    await tester.pumpAndSettle();
     expect(find.text('Breaking Bad'), findsOneWidget);
     expect(find.text('Search for a series'), findsNothing);
   });
@@ -64,7 +64,7 @@ void main() {
   ) async {
     final store = _MemoryStore();
     await tester.pumpWidget(_app(store, signedIn: false));
-    expect(find.text('Sign in'), findsNWidgets(2)); // title + button
+    expect(find.text('Sign in'), findsNWidgets(2));
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Email'),
@@ -85,7 +85,6 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
-    // F7: Cancel keeps the user signed in.
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();
     expect(find.text('Sign out?'), findsOneWidget);
@@ -101,8 +100,6 @@ void main() {
     expect(store.token, isNull);
   });
 
-  // F3: the real chain: MockAPI answers 401 → ApiClient.onUnauthorized →
-  // AuthModel.logout → AuthRedirect opens login.
   testWidgets('a 401 from the API signs out and opens login', (tester) async {
     final store = _MemoryStore()..token = 'tok_expired';
     final auth = AuthModel(
@@ -120,7 +117,7 @@ void main() {
       WatchNextApp(
         shows: FakeShowsRepository(),
         episodes: FakeEpisodesRepository(),
-        watchlist: HttpWatchlistRepository(api), // loads at start → 401
+        watchlist: HttpWatchlistRepository(api),
         auth: auth,
         settings: SettingsModel(_prefs),
       ),
@@ -132,8 +129,6 @@ void main() {
     expect(auth.signedIn, isFalse);
   });
 
-  // F6: the largest system font (2×) on a phone and on a tablet, through the
-  // three tabs with data on screen.
   for (final size in const [Size(400, 800), Size(900, 800)]) {
     testWidgets('F6: 2× font, ${size.width.toInt()} px wide: no overflow', (
       tester,
@@ -144,11 +139,10 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await tester.pumpWidget(_app(_MemoryStore(), signedIn: true));
 
-      await tester.enterText(find.byType(TextField), 'a'); // all fake shows
+      await tester.enterText(find.byType(TextField), 'a');
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
       expect(find.text('Breaking Bad'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      // Nothing is cut off: each show's last line stays inside its tile.
       for (final tile in find.byType(ListTile).evaluate()) {
         final box = tester.getRect(find.byWidget(tile.widget));
         final texts = find.descendant(

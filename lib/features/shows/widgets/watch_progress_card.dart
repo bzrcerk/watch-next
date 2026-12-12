@@ -7,10 +7,6 @@ import '../../watchlist/watched_show.dart';
 import '../../watchlist/watchlist_model.dart';
 import '../show.dart';
 
-// F5 on ShowDetailScreen: "Your progress" for a show that is in the
-// watchlist, composed by WatchedShow from both resources. Nothing when the
-// show is not in the watchlist (AddToWatchlistButton covers that case).
-// Tap → EntryFormScreen to update the progress.
 class WatchProgressCard extends StatelessWidget {
   const WatchProgressCard({super.key, required this.show});
 
@@ -18,7 +14,6 @@ class WatchProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // select: rebuilds only when this show's entry changes.
     final entry = context.select<WatchlistModel, WatchEntry?>(
       (m) => m.entryFor(show.id),
     );

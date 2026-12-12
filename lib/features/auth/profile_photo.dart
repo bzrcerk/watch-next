@@ -6,13 +6,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-// R31, R32: profile photo from the camera or the gallery, kept in Documents as
-// avatar.jpg so it survives a restart.
-// Part of the auth feature (the user's profile, owner Amina, F1: one owner
-// per feature); SettingsScreen (Nikita) only shows it.
-// Used by: SettingsScreen. onChanged hands the file name to
-// SettingsModel.setAvatar for shared_preferences.
-// Flow: tap → Camera / Gallery sheet → (camera) permission → pick → save.
 class ProfilePhoto extends StatefulWidget {
   const ProfilePhoto({super.key, this.onChanged});
 
@@ -30,7 +23,6 @@ class _ProfilePhotoState extends State<ProfilePhoto> {
   @override
   void initState() {
     super.initState();
-    // Read once here, never as a Future inside build().
     _load();
   }
 
@@ -85,14 +77,11 @@ class _ProfilePhotoState extends State<ProfilePhoto> {
         ),
       ),
     );
-    if (source == null || !mounted) return; // sheet dismissed
-    // The gallery needs no permission: the system photo picker (Android 13+,
-    // iOS 14+) runs outside the app.
+    if (source == null || !mounted) return;
     if (source == ImageSource.camera && !await _cameraAllowed()) return;
     await _pickAndSave(source);
   }
 
-  // R31: every status has an answer.
   Future<bool> _cameraAllowed() async {
     final status = await Permission.camera.request();
     if (!mounted) return false;
@@ -113,7 +102,6 @@ class _ProfilePhotoState extends State<ProfilePhoto> {
     }
   }
 
-  // Our own dialog: the system will not ask again after "Don't allow".
   Future<void> _openSettingsDialog() async {
     final open = await showDialog<bool>(
       context: context,
@@ -150,10 +138,9 @@ class _ProfilePhotoState extends State<ProfilePhoto> {
       _snack('Could not open the ${source.name}');
       return;
     }
-    if (picked == null) return; // Cancel in the camera or the picker
+    if (picked == null) return;
     final target = await _target();
     await picked.saveTo(target.path);
-    // Same path every time: drop the old picture from the image cache.
     await FileImage(target).evict();
     if (!mounted) return;
     setState(() => _file = target);

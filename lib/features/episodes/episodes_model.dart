@@ -6,12 +6,6 @@ import '../../core/api/api_exception.dart';
 import 'episode.dart';
 import 'episodes_repository.dart';
 
-// R17: the state of the Episodes screen of one show: items, loading, error.
-// Created in: main.dart, in the route (one model per opened screen, so it is
-// disposed when the screen is left).
-// Used by: EpisodesScreen (watch in build, read in callbacks).
-// Uses: EpisodesRepository (real or fake, chosen in main.dart).
-// No BuildContext, Navigator or SnackBar in here.
 class EpisodesModel extends ChangeNotifier {
   EpisodesModel(this._repository, {required this.showId});
 
@@ -27,7 +21,6 @@ class EpisodesModel extends ChangeNotifier {
   bool get loading => _loading;
   ApiException? get error => _error;
 
-  // Called in the route's create (main.dart), then by Retry and pull to refresh.
   Future<void> load() async {
     _loading = true;
     _error = null;
@@ -39,14 +32,12 @@ class EpisodesModel extends ChangeNotifier {
     } on ApiException catch (e) {
       if (_disposed) return;
       _error = e;
-      // F10: the screen says "Something went wrong"; the log says which field.
       if (kDebugMode && e is BadResponseException) log(e.detail, name: 'api');
     }
     _loading = false;
     notifyListeners();
   }
 
-  // R12: the answer came after the screen was left → do nothing.
   @override
   void dispose() {
     _disposed = true;

@@ -5,10 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/env.dart';
 
-// R41: what build is running and where it talks to.
-// Route: Routes.about (registered in main.dart). Opened from: SettingsScreen.
-// Shows: version (build number), build mode, Env.name, both hosts,
-// the licences page, the TVMaze credit (CC BY-SA 4.0).
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
@@ -17,10 +13,8 @@ class AboutScreen extends StatefulWidget {
 }
 
 class _AboutScreenState extends State<AboutScreen> {
-  // Created once here, never in build(): build may run many times.
   final Future<PackageInfo> _info = PackageInfo.fromPlatform();
 
-  // kReleaseMode / kProfileMode are constants: a release build says "release".
   static const _mode = kReleaseMode
       ? 'release'
       : kProfileMode
@@ -39,7 +33,6 @@ class _AboutScreenState extends State<AboutScreen> {
               final info = snapshot.data;
               return ListTile(
                 title: const Text('Version'),
-                // 1.0.1 (2): version and build number from pubspec.yaml.
                 subtitle: Text(
                   info == null ? '…' : '${info.version} (${info.buildNumber})',
                 ),
@@ -60,7 +53,6 @@ class _AboutScreenState extends State<AboutScreen> {
             title: const Text('Licences'),
             onTap: () => showLicensePage(context: context),
           ),
-          // TVMaze licence (CC BY-SA 4.0): credit with a link back.
           ListTile(
             title: const Text('Data: TVMaze'),
             subtitle: const Text('CC BY-SA 4.0 · tvmaze.com'),
@@ -71,7 +63,6 @@ class _AboutScreenState extends State<AboutScreen> {
     );
   }
 
-  // R27: launchUrl answers false when nothing can open the link.
   Future<void> _open(BuildContext context, String url) async {
     final opened = await launchUrl(
       Uri.parse(url),

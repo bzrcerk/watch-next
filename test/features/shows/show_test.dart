@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:watch_next_f/features/shows/show.dart';
 
-// Shape of GET /shows/169 on TVMaze (trimmed). Replace with your Postman copy.
 const _breakingBad = '''
 {
   "id": 169,
@@ -35,12 +34,11 @@ Map<String, dynamic> _json() =>
     jsonDecode(_breakingBad) as Map<String, dynamic>;
 
 void main() {
-  // Test 1
   test('fromJson parses real TVMaze JSON, network → country included', () {
     final show = Show.fromJson(_json());
 
     expect(show.id, 169);
-    expect(show.rating, 9.0); // int 9 in JSON, read as num → double
+    expect(show.rating, 9.0);
     expect(show.network?.country?.name, 'United States');
     expect(show.schedule.days, ['Sunday']);
     expect(show.premiered, DateTime(2008, 1, 20));
@@ -49,7 +47,6 @@ void main() {
     expect(show.plainSummary, 'Breaking Bad follows a chemistry teacher.');
   });
 
-  // Test 2
   test('fromJson with a wrong type throws TypeError', () {
     final json = _json()..['id'] = '169';
 

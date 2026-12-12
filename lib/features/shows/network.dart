@@ -8,7 +8,6 @@ class Network {
     return Network(
       id: readField(json, 'id', (v) => (v as num).toInt()),
       name: readField(json, 'name', (v) => v as String),
-      // Nested twice: Show → Network → Country, each with its own fromJson.
       country: readField(json, 'country', (v) {
         if (v == null) return null;
         return Country.fromJson(v as Map<String, dynamic>);

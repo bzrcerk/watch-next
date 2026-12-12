@@ -6,10 +6,6 @@ import 'package:provider/provider.dart';
 import '../../core/routes.dart';
 import 'auth_model.dart';
 
-// Route: Routes.login. The first screen when no token is stored (main.dart).
-// Uses: AuthModel.login. Leads to: Routes.shows (HomeScreen), with no way back.
-// R26: the button is disabled with a small spinner while signing in.
-// R29: the token itself is handled by AuthModel + SecureStore, not here.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -21,8 +17,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _busy = false; // a login is in flight
-  String? _error; // shown under the fields when the login is refused
+  bool _busy = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -108,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    if (_busy) return; // Done on the keyboard while already signing in
+    if (_busy) return;
     final valid = _formKey.currentState?.validate() ?? false;
     if (!valid) return;
 
@@ -123,7 +119,6 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (ok) {
-      // Replaced, not pushed: there is no way back to the login screen.
       unawaited(Navigator.pushReplacementNamed(context, Routes.shows));
       return;
     }

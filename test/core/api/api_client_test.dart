@@ -29,14 +29,12 @@ ApiClient _client(MockClientHandler handler, {String? token}) => ApiClient(
 );
 
 void main() {
-  // Test 5
   test('404 → NotFoundException', () {
     final api = _client((_) async => http.Response('', 404));
 
     expect(api.get('/shows/0'), throwsA(isA<NotFoundException>()));
   });
 
-  // Test 6
   test('500 → ServerException with the status', () {
     final api = _client((_) async => http.Response('', 500));
 
@@ -46,7 +44,6 @@ void main() {
     );
   });
 
-  // Test 7
   test('SocketException → NoConnectionException', () {
     final api = _client((_) => throw const SocketException('offline'));
 

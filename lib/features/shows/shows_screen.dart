@@ -16,13 +16,8 @@ import 'show.dart';
 import 'shows_model.dart';
 import 'widgets/show_tile.dart';
 
-// R22: typing waits this long before it asks TVMaze (429 above ~20 calls/10 s).
 const kSearchDebounce = Duration(milliseconds: 400);
 
-// The Shows tab (tab 0 of HomeScreen).
-// Reads: ShowsModel (the search), SettingsModel ("Hide ended shows").
-// Leads to: ShowDetailScreen (tap on a show, Routes.showDetail).
-// R21: four states (loading / error / empty / data) through the shared views.
 class ShowsScreen extends StatefulWidget {
   const ShowsScreen({super.key});
 
@@ -37,15 +32,12 @@ class _ShowsScreenState extends State<ShowsScreen> {
 
   @override
   void dispose() {
-    _debounce?.cancel(); // R12: no search fires after the screen is gone
+    _debounce?.cancel();
     _search.dispose();
     _searchFocus.dispose();
     super.dispose();
   }
 
-  // ---- Callbacks -----------------------------------------------------------
-
-  // Every key press restarts the timer; the search runs 400 ms after the last.
   void _onChanged(String text) {
     _debounce?.cancel();
     _debounce = Timer(kSearchDebounce, () {
@@ -53,7 +45,6 @@ class _ShowsScreenState extends State<ShowsScreen> {
     });
   }
 
-  // Done on the keyboard searches at once, without waiting.
   void _onSubmitted(String text) {
     _debounce?.cancel();
     unawaited(context.read<ShowsModel>().search(text));
@@ -68,8 +59,6 @@ class _ShowsScreenState extends State<ShowsScreen> {
     unawaited(Navigator.pushNamed(context, Routes.showDetail, arguments: show));
   }
 
-  // ---- Build ---------------------------------------------------------------
-
   @override
   Widget build(BuildContext context) {
     final model = context.watch<ShowsModel>();
@@ -81,7 +70,6 @@ class _ShowsScreenState extends State<ShowsScreen> {
       body: Column(
         children: [
           _searchField(),
-          // R30: only when the list came from the offline cache.
           if (model.fromCache) StaleBanner(onRetry: model.retry),
           Expanded(child: _body(model, shows)),
         ],
@@ -107,17 +95,13 @@ class _ShowsScreenState extends State<ShowsScreen> {
     );
   }
 
-  // R21: exactly one of the four states.
   Widget _body(ShowsModel model, List<Show> shows) {
     final error = model.error;
 
-    // 1. Loading (the first time; a refresh keeps the old list on screen).
     if (model.loading && model.items.isEmpty) {
       return const LoadingView();
     }
 
-    // 2. Error. The text comes from errorMessage (one exhaustive switch);
-    // no Retry for BadResponseException: retrying cannot fix a bad body.
     if (error != null) {
       return ErrorView(
         message: errorMessage(error),
@@ -125,7 +109,6 @@ class _ShowsScreenState extends State<ShowsScreen> {
       );
     }
 
-    // 3. Empty: nothing typed yet, or nothing found.
     if (model.query.isEmpty) {
       return EmptyView(
         text: 'Search for a series',
@@ -141,11 +124,9 @@ class _ShowsScreenState extends State<ShowsScreen> {
       );
     }
 
-    // 4. Data, with pull to refresh (R22).
     return RefreshIndicator(onRefresh: model.retry, child: _results(shows));
   }
 
-  // R27: LayoutBuilder gives the width the list really has.
   Widget _results(List<Show> shows) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -169,8 +150,6 @@ class _ShowsScreenState extends State<ShowsScreen> {
       padding: const EdgeInsets.all(8),
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 360,
-        // F6: the card grows with the system font; a fixed 80 cuts the
-        // second line off at 2×.
         mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
       ),
       itemCount: shows.length,

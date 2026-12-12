@@ -8,11 +8,6 @@ import '../../watchlist/watch_status.dart';
 import '../../watchlist/watchlist_model.dart';
 import '../show.dart';
 
-// "Add to watchlist" on ShowDetailScreen. The bridge between the two
-// features: a Show (TVMaze) becomes a WatchEntry (MockAPI) through
-// WatchlistModel.create.
-// R18: select. R26: disabled with a spinner while saving. R36: a show cannot
-// be added twice.
 class AddToWatchlistButton extends StatelessWidget {
   const AddToWatchlistButton({super.key, required this.show});
 
@@ -54,7 +49,7 @@ class AddToWatchlistButton extends StatelessWidget {
     final model = context.read<WatchlistModel>();
     try {
       final saved = await model.create(_newEntry());
-      if (saved == null) return; // nothing was sent (already added / busy)
+      if (saved == null) return;
       if (!context.mounted) return;
       _snack(context, 'Added ${saved.showName}');
     } on ApiException catch (e) {
@@ -63,7 +58,6 @@ class AddToWatchlistButton extends StatelessWidget {
     }
   }
 
-  // TEAM.md §2: how a Show becomes a new WatchEntry. MockAPI sets the id.
   WatchEntry _newEntry() {
     return WatchEntry(
       id: '',

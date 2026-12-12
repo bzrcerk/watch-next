@@ -5,7 +5,6 @@ class Schedule {
 
   factory Schedule.fromJson(Map<String, dynamic> json) => Schedule(
     time: readField(json, 'time', (v) => v as String),
-    // Each element is cast now, so a wrong type fails inside fromJson.
     days: readField(
       json,
       'days',

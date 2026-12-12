@@ -70,7 +70,6 @@ void main() {
     final store = await _pump(tester);
     await _signIn(tester, 'a@b.kz', '12345678');
 
-    // R26: in flight, the button is disabled and shows a small spinner.
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNull);
