@@ -119,7 +119,7 @@ From lecture 14, slide 25, for **v1.1.0** (R44, F16). A box is ticked only with 
 - [x] `--obfuscate` + `--split-debug-info`; symbols archived with the build: `watchnext-v1.1.0-symbols.tar.gz` on the [v1.1.0 release](https://github.com/bzrcerk/watch-next/releases/tag/v1.1.0); signer in `docs/documentation/keytool_printcert.txt`
 - [ ] installed from the APK on a real phone, on mobile data — TODO (Amina + Nikita): phone model, Android version, date
 - [ ] first launch, offline launch, a denied permission, rotate — TODO (Amina + Nikita): what you saw
-- [ ] About screen shows the right version and host — TODO: a screenshot from the **v1.1.0** APK (`1.1.0 (3)`, env prod); the one above is v1.0.0, env local
+- [x] About screen shows the right version and host: [`docs/release/about_v1.1.0_screenshot.jpg`](docs/release/about_v1.1.0_screenshot.jpg) from the v1.1.0 APK on the phone: `1.1.0 (2003)` (build 3 + 2000 for arm64 from `--split-per-abi`), release, env prod, both hosts
 
 ## Releases
 
