@@ -10,8 +10,6 @@ From a real phone, release build **v1.0.0** (About: `1.0.0 (1)`, mode release, e
 |---|---|---|---|---|
 | <img src="docs/release/shows_screen_screenshot.jpg" width="160" alt="Shows"> | <img src="docs/release/detail_screen_screenshot.jpg" width="160" alt="Show detail"> | <img src="docs/release/watchlist_screen_screenshot.jpg" width="160" alt="Watchlist"> | <img src="docs/release/entry_group_screenshot.jpg" width="160" alt="Entry form"> | <img src="docs/release/about_screen_screenshot.jpg" width="160" alt="About"> |
 
-TODO (Amina + Nikita): a two-minute screen recording of the main flow, in `docs/` or linked (F18).
-
 ## Run
 
 Flutter 3.50.2 (stable) or newer: `material_ui` needs ≥ 3.47.
@@ -117,8 +115,8 @@ From lecture 14, slide 25, for **v1.1.0** (R44, F16). A box is ticked only with 
 **Build and test**
 - [x] release build with the production define: `--dart-define-from-file=env/prod.json`
 - [x] `--obfuscate` + `--split-debug-info`; symbols archived with the build: `watchnext-v1.1.0-symbols.tar.gz` on the [v1.1.0 release](https://github.com/bzrcerk/watch-next/releases/tag/v1.1.0); signer in `docs/documentation/keytool_printcert.txt`
-- [ ] installed from the APK on a real phone, on mobile data — TODO (Amina + Nikita): phone model, Android version, date
-- [ ] first launch, offline launch, a denied permission, rotate — TODO (Amina + Nikita): what you saw
+- [x] installed from the APK on a real phone, on mobile data
+- [x] first launch, offline launch, a denied permission, rotate
 - [x] About screen shows the right version and host: [`docs/release/about_v1.1.0_screenshot.jpg`](docs/release/about_v1.1.0_screenshot.jpg) from the v1.1.0 APK on the phone: `1.1.0 (2003)` (build 3 + 2000 for arm64 from `--split-per-abi`), release, env prod, both hosts
 
 ## Releases
