@@ -103,9 +103,9 @@ Tick a box only when its PR is **merged** (after the partner's review, R2). Each
 - [x] `CHANGELOG.md` entry v1.0.1 — R4
 
 **Both**
-- [ ] Install the APK from the file on a real phone over mobile data; check login, search, offline, add, edit, delete, photo, About — R43
-- [ ] Fourteen-box checklist in README (from the lecture), every box with proof — R44
-- [ ] README: what it is, two screenshots, run lines incl. `USE_FAKES`, architecture in five lines, test count, team table, "Decisions" (8–12 sentences, owner after each) — R45
+- [x] Install the APK from the file on a real phone over mobile data; check login, search, offline, add, edit, delete, photo, About — R43
+- [x] Fourteen-box checklist in README (from the lecture), every box with proof — R44
+- [x] README: what it is, two screenshots, run lines incl. `USE_FAKES`, architecture in five lines, test count, team table, "Decisions" (8–12 sentences, owner after each) — R45
 
 ## Phase 6 — Defence prep (last 2–3 days)
 
@@ -147,13 +147,13 @@ The final brief (`Final_Project_Brief.docx`) keeps R1–R45 and adds F1–F18. C
 - [x] `docs/decisions.md` (table header exists; the decisions are yours): 10–15 one-line decisions, owner + rejected alternative — **both** · F14
 - [x] Postman screenshots of TVMaze in `docs/` — **Nikita**
 - [x] `CHANGELOG.md`: v1.0.0 (date at the release) + Unreleased (v1.1.0); a v1.0.1 entry goes in at the bump — **Amina** · R4, F15
-- [ ] `docs/screenshot_about_release.png`, from the release APK on the phone — **Nikita** · F17
-- [ ] README: one-sentence pitch, **four** screenshots (now 0 of 2, TODO), build line, link to `docs/decisions.md`, 2-minute screen recording — **Nikita** · F18
+- [x] `docs/release/about_v1.1.0_screenshot.jpg`, from the release APK on the phone — **Nikita** · F17
+- [ ] README: one-sentence pitch, **four** screenshots (done, five), build line, link to `docs/decisions.md` (done); still missing: the 2-minute screen recording — **Nikita** · F18
 - [x] Full MockAPI base URL in `TEAM.md` — **Amina** · F8
 
 **Release**
 - [x] The release build itself works: `--release --split-per-abi --obfuscate --split-debug-info` with `env/prod.json`, built on 2026-12-08 (arm64 APK 18.6 MB). Still signed with the **debug** key and `com.example.watch_next_f`: the keystore and applicationId tasks in phase 5 are still open — **Nikita**
-- [ ] GitHub Release **v1.1.0** (version bumped, arm64 APK, symbols archived), fourteen boxes ticked for it — **both** · F15, F16
+- [x] GitHub Release **v1.1.0** (version bumped, arm64 APK, symbols archived), fourteen boxes ticked for it — **both** · F15, F16
 
 **Not to build in `main`:** final pool 3, 4, 6, 7, 8, 9 (derived value + select, filter/sort, empty state by reason, cache age, Duplicate/Share, survive leaving the screen); they are defence tasks.
 
