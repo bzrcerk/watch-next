@@ -1,5 +1,7 @@
 import 'dart:developer';
 
+import 'package:flutter/foundation.dart';
+
 import 'api_exception.dart';
 
 // F10, R15: a JSON field of the wrong type or format, with its name.
@@ -42,6 +44,6 @@ BadResponseException badBody(String resource, Object error) {
     JsonFieldError(:final field, :final cause) => '$resource.$field: $cause',
     _ => '$resource: $error', // the body itself, e.g. not a list
   };
-  log(detail, name: 'api');
+  if (kDebugMode) log(detail, name: 'api'); // never in a release build
   return BadResponseException(detail);
 }

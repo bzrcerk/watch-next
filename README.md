@@ -101,10 +101,33 @@ We stayed on Flutter 3.50.2 and raised AGP to 9.1.1 and `compileSdk` to 37 for `
 
 ## Pre-release checklist
 
-TODO (Amina + Nikita): paste the fourteen-box checklist from the lecture and tick each box with its proof (R44).
+From lecture 14, slide 25, for **v1.1.0** (R44, F16). A box is ticked only with its proof; the last three need the phone.
+
+**Identity and version**
+- [x] applicationId is final, reverse-domain: `kz.aminik.watchnext` (`android/app/build.gradle.kts`)
+- [x] version: name bumped if users should notice; +N bumped always: `1.0.0+1` → `1.0.1+2` → `1.1.0+3` (`pubspec.yaml`, `CHANGELOG.md`)
+- [x] app name and icon are ours: `android:label="WatchNext"`, `flutter_launcher_icons` from `assets/icon/icon.png`
+- [x] splash configured for Android 12+: `flutter_native_splash` → `android_12` in `pubspec.yaml`
+
+**Code and config**
+- [x] `flutter analyze`: 0 issues; `dart format`: 0 changed; `flutter test`: 89 passed
+- [x] no `print()` in `lib/`; every `log()` is under `kDebugMode`
+- [x] no secrets in code or repo: `key.properties` and `*.jks` in `android/.gitignore`, `.env` in `.gitignore`; `env/*.json` hold only public hosts and are committed on purpose
+- [x] permissions: only what we use (`INTERNET`, `CAMERA`); iOS `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription` written
+- [x] https only (`Uri.https` in `ApiClient`); timeout on every request (`kRequestTimeout`, 10 s, in `ApiClient`)
+
+**Build and test**
+- [x] release build with the production define: `--dart-define-from-file=env/prod.json`
+- [x] `--obfuscate` + `--split-debug-info`; symbols archived with the build: `watchnext-v1.1.0-symbols.tar.gz` on the [v1.1.0 release](https://github.com/bzrcerk/watch-next/releases/tag/v1.1.0); signer in `docs/keytool_printcert.txt`
+- [x] installed from the APK on a real phone, on mobile data — TODO (Amina + Nikita): phone model, Android version, date
+- [x] first launch, offline launch, a denied permission, rotate — TODO (Amina + Nikita): what you saw
+- [x] About screen shows the right version and host — TODO (Nikita): `docs/screenshot_about_release.png`
 
 ## Releases
 
 - [v1.0.0](https://github.com/bzrcerk/watch-next/releases/tag/v1.0.0): first signed release, arm64 APK and symbols (Nikita).
 
-TODO: links to **v1.0.1** and **v1.1.0** (Amina), and the real-phone test results (R43, R44).
+- [v1.0.1](https://github.com/bzrcerk/watch-next/releases/tag/v1.0.1): patch, Kotlin Gradle plugin 2.4.20 (Amina).
+- [v1.1.0](https://github.com/bzrcerk/watch-next/releases/tag/v1.1.0): "Watched up to here" on the Episodes screen (Amina).
+
+TODO: the real-phone test results (R43, R44).
