@@ -108,4 +108,40 @@ void main() {
       expect(model.contains(169), isFalse);
     },
   );
+
+  test('markWatchedUpTo moves the entry; planned becomes watching', () async {
+    final model = WatchlistModel(FakeWatchlistRepository());
+    await model.load();
+    final added = await model.create(_newEntry(82, 'Game of Thrones'));
+    expect(added?.status, WatchStatus.planned);
+
+    final moved = await model.markWatchedUpTo(82, season: 2, episode: 3);
+
+    expect(moved?.season, 2);
+    expect(moved?.episode, 3);
+    expect(moved?.status, WatchStatus.watching);
+    expect(model.entryFor(82)?.episode, 3);
+  });
+
+  test(
+    'markWatchedUpTo keeps completed; a show not in the list → null',
+    () async {
+      final model = WatchlistModel(FakeWatchlistRepository());
+      await model.load();
+
+      final moved = await model.markWatchedUpTo(169, season: 1, episode: 2);
+      expect(moved?.status, WatchStatus.completed);
+      expect(moved?.season, 1);
+
+      expect(await model.markWatchedUpTo(1, season: 1, episode: 1), isNull);
+    },
+  );
+
+  test('hasWatched: earlier season, same season up to the episode', () {
+    final entry = _newEntry(82, 'x').copyWith(season: 2, episode: 3);
+    expect(entry.hasWatched(1, 10), isTrue);
+    expect(entry.hasWatched(2, 3), isTrue);
+    expect(entry.hasWatched(2, 4), isFalse);
+    expect(entry.hasWatched(3, 1), isFalse);
+  });
 }

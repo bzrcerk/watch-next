@@ -79,6 +79,10 @@ class WatchEntry {
 
   bool get isFinished => status == WatchStatus.completed;
 
+  // Episodes screen: is this episode at or before the saved progress?
+  bool hasWatched(int season, int number) =>
+      season < this.season || (season == this.season && number <= episode);
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'showId': showId,
