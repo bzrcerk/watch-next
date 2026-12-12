@@ -127,18 +127,18 @@ From lecture 14, slide 25, for **v1.1.0** (R44, F16). A box is ticked only with 
 
 ## Real-phone test
 
-v1.1.0 APK installed from the file, on mobile data (R43, R44). Phone: _model, Android version_.
+v1.1.0 APK installed from the file, on mobile data (R43, R44). Phone: Samsung Galaxy S24+, Android 17.
 
 | Check | Result |
 |---|---|
-| Login | |
-| Search | |
-| Offline launch (cache + banner) | |
-| Add entry | |
-| Edit entry | |
-| Delete entry | |
-| Profile photo (incl. a denied permission) | |
-| Rotate | |
+| Login | OK |
+| Search | OK |
+| Offline launch (cache + banner) | OK |
+| Add entry | OK |
+| Edit entry | OK |
+| Delete entry | OK |
+| Profile photo (incl. a denied permission) | OK |
+| Rotate | OK |
 | About | `1.1.0 (2003)`, release, env prod ([screenshot](docs/release/about_v1.1.0_screenshot.jpg)) |
 
 Screen recording (2 min, F18): _link_.
